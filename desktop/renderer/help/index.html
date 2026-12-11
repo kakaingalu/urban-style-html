@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Urban Style POS · Help &amp; User Guide</title>
+<style>
+:root{color-scheme:dark;--bg:#17130F;--panel:#211C17;--panel2:#292219;--gold:#D1AD6A;--gold2:#E2C582;--text:#F4EEE5;--muted:#C9BBA5;--subtle:#998A74;--line:#51412D;--red:#D88A7A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Arial,sans-serif}
+a{color:var(--gold2)}
+button,input{font:inherit}
+.page{width:min(1180px,100%);margin:0 auto;padding:26px 28px 60px}
+.hero{padding:0 0 24px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--gold2);font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.2}
+h1{margin:8px 0 10px;font-size:34px}
+h2{margin:0 0 12px;font-size:25px}
+h3{margin:0 0 8px;font-size:19px;color:var(--gold2)}
+p{margin:8px 0}
+.intro{max-width:800px;color:var(--muted)}
+.callout{margin-top:18px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--panel);color:var(--text)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;margin-top:24px}
+.nav{position:sticky;top:18px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 36px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.nav a{display:block;padding:7px 9px;border-radius:6px;color:var(--muted);font-size:13px;text-decoration:none}
+.nav a:hover,.nav a:focus{background:var(--panel2);color:var(--gold2);outline:none}
+.search-wrap{position:sticky;top:0;z-index:2;padding:0 0 16px;background:var(--bg)}
+.search{width:100%;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);outline:none}
+.search:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(209,173,106,.14)}
+.section{scroll-margin-top:18px;margin:0 0 18px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.section p,.section li{color:var(--muted)}
+.section ul,.section ol{padding-left:22px;margin:8px 0 10px}
+.section li{margin:5px 0}
+.section strong{color:var(--text)}
+.steps{counter-reset:step;padding:0!important;list-style:none}
+.steps li{counter-increment:step;position:relative;padding-left:34px;margin:11px 0}
+.steps li:before{content:counter(step);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold2);font-size:11px}
+.note{margin:12px 0;padding:12px 14px;border:1px solid rgba(209,173,106,.32);border-radius:7px;color:var(--muted);background:rgba(209,173,106,.06)}
+.warning{border-color:rgba(216,138,122,.5);background:rgba(216,138,122,.07)}
+.pill{display:inline-block;margin:2px 4px 2px 0;padding:3px 8px;border:1px solid var(--line);border-radius:20px;color:var(--gold2);font-size:11px;letter-spacing:.04em}
+details{margin:9px 0;padding:10px 12px;border:1px solid var(--line);border-radius:7px}
+summary{cursor:pointer;color:var(--text);font-weight:600}
+details p{margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mini{padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.mini strong{display:block;color:var(--gold2)}
+.hide{display:none!important}
+.no-results{padding:18px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--subtle);font-size:12px}
+.print{float:right;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);cursor:pointer}
+@media(max-width:760px){.page{padding:20px 16px 42px}h1{font-size:29px}.layout{grid-template-columns:1fr;gap:14px}.nav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding:17px}.grid{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#17130F}.page{width:100%;padding:0}.nav,.search-wrap,.print{display:none!important}.layout{display:block}.section{break-inside:avoid;background:#fff;border:1px solid #aaa;color:#17130F}.section p,.section li,.intro,.callout{color:#333}.section h3,.eyebrow{color:#6e5529}.section strong,summary{color:#111}.callout,.note{background:#f7f2e8}details{break-inside:avoid}a{color:#333;text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hero">
+<button class="print" type="button" onclick="window.print()">Print guide</button>
+<div class="eyebrow">Urban Style by Mila · Point of Sale</div>
+<h1>Help &amp; User Guide</h1>
+<p class="intro">A practical guide for administrators and sales staff. Use the sections below to learn the daily sales flow, manage the catalogue and stock, and understand what each screen can and cannot do.</p>
+<div class="callout"><strong>Before recording a sale:</strong> confirm that payment has actually been received. The regular Cash, M-Pesa and Card choices record the payment method; they do not collect payment. Online Paystack checkout is a separate flow.</div>
+</header>
+<div class="layout">
+<nav class="nav" aria-label="Help topics">
+<a href="#quick-start">Quick start</a><a href="#accounts">Sign in &amp; accounts</a><a href="#register">Register</a><a href="#checkout">Checkout &amp; payments</a><a href="#receipts">Receipts</a><a href="#products">Products</a><a href="#sales">Sales history</a><a href="#inventory">Inventory</a><a href="#customers">Customers</a><a href="#procurement">Procurement</a><a href="#staff">Staff</a><a href="#reports">Reports</a><a href="#settings">Settings</a><a href="#troubleshooting">Troubleshooting</a><a href="#limits">Current limitations</a>
+</nav>
+<main>
+<div class="search-wrap"><label for="help-search" class="eyebrow">Search this guide</label><input id="help-search" class="search" type="search" placeholder="Try “print receipt”, “restock”, “Paystack” or “new staff”" autocomplete="off"></div>
+<div id="help-sections">
+<section class="section" id="quick-start" data-help-section>
+<h2>1. Quick start</h2>
+<ol class="steps"><li>Sign in with the correct account type: Administrator or Staff. Use the credentials issued for that account.</li><li>Open <strong>Register</strong> to make a sale. Use <strong>Dashboard</strong> to review catalogue and stock information.</li><li>Search for a product, choose its available colour and size, then add it to the bag.</li><li>Review the bag, select a customer when appropriate, check the total and take payment.</li><li>Record the sale only after payment has been received or Paystack confirms it. Print the receipt.</li></ol>
+<div class="note">The desktop application still needs internet access to reach the shared business database and image service. It is not an offline sales system.</div>
+</section>
+<section class="section" id="accounts" data-help-section>
+<h2>2. Sign in and accounts</h2>
+<h3>First sign-in</h3>
+<ol><li>Select the account type shown on the sign-in screen.</li><li>Enter the username and temporary password provided by the administrator.</li><li>If asked to change the password, enter the temporary password again and choose a new password of at least 12 characters. Do not reuse the username or temporary password.</li><li>Confirm the new password and save it. The register opens after the change succeeds.</li></ol>
+<h3>Everyday access</h3>
+<ul><li>Your name and role appear in the navigation area. Use <strong>Sign out</strong> when you finish using the till.</li><li>Administrators can manage business setup, products, stock controls, staff and reports.</li><li>Staff can use the register and access the areas permitted by their account. Management actions are restricted to administrators where indicated.</li><li>Never share passwords or temporary staff credentials in a group chat. Temporary passwords are displayed once when generated; share them privately.</li></ul>
+</section>
+<section class="section" id="register" data-help-section>
+<h2>3. Register: create a sale</h2>
+<ol class="steps"><li>Open <strong>Register</strong>. The catalogue shows active products, their images, variants and prices.</li><li>Search by product name. Filter by category or collection to narrow the list. Choose <strong>All pieces</strong> or <strong>All collections</strong> to clear a filter.</li><li>On a product card, select an available colour and size. Unavailable combinations are disabled. The displayed price updates for the selected variant.</li><li>Press <strong>Add to bag</strong>. If a colour or size is missing, select it first. Repeat for other items.</li><li>Review the bag. Increase or decrease quantities, remove a line, and check the subtotal. The system will not let you exceed available stock.</li><li>Open checkout to review the sale. If the catalogue has changed since the bag was created, refresh stock and review the bag again.</li></ol>
+<p>Use the customer selector when the sale belongs to a saved customer. Leave it as <strong>Walk-in</strong> when a saved customer profile is not needed.</p>
+<div class="note">A product marked Sold out or Unavailable cannot be added. A low-stock message is a warning, not an instruction to oversell.</div>
+</section>
+<section class="section" id="checkout" data-help-section>
+<h2>4. Checkout, discounts and payment</h2>
+<h3>Review the sale</h3>
+<ul><li>Check the customer, item descriptions, colours, sizes, quantities and total before confirming.</li><li>Discounts can be set as a percentage or a reduced unit price. A reason is required when applying a discount.</li></ul>
+<h3>Regular payment recording</h3>
+<div class="grid">
+<div class="mini"><strong>Cash</strong>Count and receive the cash first. Then choose Cash and confirm the sale.</div>
+<div class="mini"><strong>M-Pesa</strong>Confirm payment on the phone or till first. Then choose M-Pesa and confirm. This choice does not send an STK push.</div>
+<div class="mini"><strong>Card</strong>Take payment on the card terminal first. Then choose Card and confirm. This choice does not process the terminal payment.</div>
+<div class="mini"><strong>Paystack online</strong>Enter the customer's email and create a payment link. The customer pays on Paystack's page. The sale is recorded after payment confirmation.</div>
+</div>
+<div class="note warning"><strong>Important:</strong> selecting Cash, M-Pesa or Card does not take money. Never confirm one of these methods before payment is actually received.</div>
+<h3>Online payment safety</h3>
+<ul><li>When a Paystack link is created, keep checkout open while payment is pending. The bag is locked to prevent a second sale.</li><li>Wait until the system confirms payment and records the sale. The bag clears after confirmation.</li><li>If the message says payment was received but needs review, do not collect payment again. Ask an administrator to check the payment reference.</li><li>If checkout says the sale could not be confirmed, do not immediately retry. Check Sales history or ask an administrator to verify whether the sale was recorded.</li></ul>
+</section>
+<section class="section" id="receipts" data-help-section>
+<h2>5. Receipts and printing</h2>
+<ul><li>After a successful sale, a receipt appears in checkout confirmation. You can also open a sale from <strong>Sales</strong> and view its receipt details.</li><li>Choose <strong>Print customer copy</strong> for the customer. Use the shop copy when it is available and required.</li><li>Select <strong>Small receipt</strong> and the correct thermal width (58 mm or 80 mm), or choose <strong>A4</strong> for a full-page receipt.</li><li>The print format preference is saved in this browser. Confirm the selected printer and paper size in the Windows print dialog.</li><li>The business logo, address, phone, KRA PIN and receipt footer come from saved Business Profile settings. A digital receipt QR appears when a digital receipt link is available.</li></ul>
+<div class="note">If the receipt shows the default Urban by Mila wordmark instead of the uploaded business logo, ask an administrator to check the logo in Settings and save the Business Profile.</div>
+</section>
+<section class="section" id="products" data-help-section>
+<h2>6. Products and the catalogue <span class="pill">Administrator</span></h2>
+<ol class="steps"><li>Open <strong>Products</strong> and create a product style with a name, category, optional description and tax classification.</li><li>Add each sellable variant: colour, size, SKU and price. Use suggested values or add a new value when needed.</li><li>Upload product photographs from the product detail area.</li><li>Use collections to group styles for the Register filters.</li><li>Update product details, variant prices or active status when necessary.</li></ol>
+<h3>Before deleting a product</h3>
+<ul><li>Use <strong>Find Duplicate Products</strong> before creating a product that may already exist, including inactive products.</li><li><strong>Hide from selling (keep history)</strong> removes the product from active selling while retaining its recorded business history.</li><li><strong>Delete without retaining history</strong> is permanent and only available when the backend dependency checks allow it. Read the preview, set stock to zero first if required, type the exact product name and provide a reason.</li></ul>
+<div class="note warning">Permanent deletion can remove eligible history. If unsure, do not purge; use the keep-history option and ask the administrator.</div>
+</section>
+<section class="section" id="sales" data-help-section>
+<h2>7. Sales history and voiding</h2>
+<ol><li>Open <strong>Sales</strong>. Search by receipt number or customer, and filter by date or payment method. Administrators can also filter by cashier.</li><li>Staff access is limited to their own sales for today. Administrators can review the wider sales history.</li><li>Choose <strong>Details</strong> to inspect the recorded receipt and items. Use the receipt controls to print a copy.</li><li>An administrator may void an eligible completed sale by opening its details, choosing <strong>Void sale</strong>, entering a reason and confirming.</li></ol>
+<div class="note warning"><strong>Void is not a refund.</strong> Voiding reverses the sale and restores stock, but it does not issue or record a cash refund. The current Sales screen does not expose a return/refund workflow. Follow the boutique's approved back-office process and ask an administrator to verify the records.</div>
+</section>
+<section class="section" id="inventory" data-help-section>
+<h2>8. Inventory and stock adjustments</h2>
+<ul><li>The Stock Overview table lists quantities by product variant (colour and size), SKU, reorder alert and stock status.</li><li>The low-stock section shows variants at or below the configured alert level. Refresh Inventory after receiving stock or making a change.</li><li>Administrators can record a stock adjustment by choosing the exact variant, entering the quantity to add and writing a note. Each adjustment is recorded in stock movement history.</li><li>Use Procurement to receive an approved purchase order. Do not record the same delivered stock again as a manual restock.</li><li>Staff can review current catalogue quantities but cannot use the administrator stock-adjustment tools.</li></ul>
+<div class="note">Stock is tracked per variant, not only at product level. Check the SKU, colour and size before adjusting a quantity.</div>
+</section>
+<section class="section" id="customers" data-help-section>
+<h2>9. Customers</h2>
+<ul><li>Search the customer directory by name or phone number, then open <strong>Details</strong> to review the profile.</li><li>Administrators can create a customer, update a name or phone number, and review purchase history.</li><li>Staff can search and view customer details, then select a customer during checkout.</li><li>Check the phone number carefully before saving. Search for an existing profile before creating a new one.</li></ul>
+</section>
+<section class="section" id="procurement" data-help-section>
+<h2>10. Procurement and suppliers</h2>
+<ol class="steps"><li>Administrators add a supplier with its name and optional contact details.</li><li>Create a purchase draft by choosing a supplier, product variant, quantity and unit cost.</li><li>Open the draft to review the reference, quantities and total. Draft lines can be adjusted while the order remains editable.</li><li>Submit the draft for review. An administrator can approve or reject a submitted order; rejection and cancellation require a reason.</li><li>After approval, an administrator uses <strong>Receive outstanding</strong> when goods physically arrive. Check quantities before confirming.</li><li>Review order history and receipt records to see who acted and what was received.</li></ol>
+<div class="note">The current create-draft form creates one variant line per order. Create separate drafts for separate variants. Staff can create and submit drafts; supplier administration, approval, cancellation and receiving are administrator-controlled.</div>
+</section>
+<section class="section" id="staff" data-help-section>
+<h2>11. Staff accounts <span class="pill">Administrator</span></h2>
+<ul><li>Create an account with a unique username and display name. Provide an initial password or use the temporary-password flow.</li><li>When a temporary password is generated, it is displayed once. Share it privately with the staff member so they can sign in and change it.</li><li>Update a staff member's display name, suspend an account that should not sign in, or activate it again when access is restored.</li><li>Use Reset password when a staff member cannot sign in. Share the newly generated temporary password privately.</li><li>Check the last-login information when reviewing account activity.</li></ul>
+<div class="note">The current Staff screen does not support role assignment. New accounts receive the Staff role provided by the service; administrator role changes must be handled through the approved back-office process.</div>
+</section>
+<section class="section" id="reports" data-help-section>
+<h2>12. Reports <span class="pill">Administrator</span></h2>
+<ul><li>Choose a From and To date, then select <strong>Apply period</strong>. Use <strong>Reset</strong> to return to the default reporting period.</li><li>Sales Overview shows transactions, gross sales, refunds and net sales.</li><li>Sales by Period breaks activity down by day. Best-selling Variants ranks items using recorded sales data.</li><li>Inventory Health summarises units on hand, low-stock and out-of-stock items. Staff Activity groups sales activity by staff member.</li><li>Use Refresh reports if values need to be reloaded.</li></ul>
+<div class="note warning"><strong>Do not treat sales as profit.</strong> The current report displays why profit is unavailable. Product cost data is not yet sufficient for a reliable profit calculation.</div>
+</section>
+<section class="section" id="settings" data-help-section>
+<h2>13. Settings and appearance</h2>
+<h3>Business Profile <span class="pill">Administrator changes</span></h3>
+<ul><li>Maintain the business name, uploaded logo, primary and accent colours, currency, business address, phone, KRA PIN and receipt footer.</li><li>Upload the receipt logo, then save Business Settings. The saved logo and profile details are used on printed receipts.</li><li>Keep the currency correct before creating sales. Changing a display setting does not rewrite old transactions.</li></ul>
+<h3>Appearance</h3>
+<ul><li>Choose an accent colour preset to change highlights in this browser.</li><li>Use <strong>Reset to default</strong> to return to Antique Gold. Appearance is stored locally in this browser and does not change the business profile.</li></ul>
+<div class="note">Staff can view the business profile, but only administrators can save business profile changes. Appearance preferences are local to the current browser/user profile.</div>
+</section>
+<section class="section" id="troubleshooting" data-help-section>
+<h2>14. Troubleshooting</h2>
+<details><summary>Products or stock are not loading</summary><p>Check the computer's internet access, then use Refresh stock or Refresh catalogue. If the error continues, close and reopen the desktop POS and contact an administrator.</p></details>
+<details><summary>A product cannot be added to the bag</summary><p>Choose an available colour and size. If the variant is sold out or unavailable, it cannot be sold. Refresh stock and check that the correct variant is active.</p></details>
+<details><summary>Checkout says the sale could not be confirmed</summary><p>Do not click Confirm repeatedly. Search Sales history using the time, customer or receipt if available. Ask an administrator to verify the transaction before starting another checkout.</p></details>
+<details><summary>Paystack says payment needs review or is still pending</summary><p>Keep the payment reference. Do not take payment again when the system says payment was received but needs review. Ask an administrator to check the payment in the back office.</p></details>
+<details><summary>A receipt prints at the wrong width</summary><p>Open the receipt controls, choose A4 or Small receipt, and select 58 mm or 80 mm for thermal paper. Check the same paper size in the Windows printer dialog.</p></details>
+<details><summary>A logo or product image will not upload</summary><p>Use an image format and file size allowed by the upload service. If the upload still fails, ask an administrator to check image-service configuration and account access.</p></details>
+<details><summary>I cannot access a management action</summary><p>The action may be administrator-only. Ask the administrator to perform it or confirm your account access. Do not use another person's login.</p></details>
+<details><summary>The desktop app will not connect</summary><p>The desktop still needs internet access to connect to the shared business database and image service. Check the connection, reopen the app, and contact the administrator if startup still fails.</p></details>
+</section>
+<section class="section" id="limits" data-help-section>
+<h2>15. Current limitations to know</h2>
+<ul><li><strong>Returns/refunds:</strong> there is no return/refund action in the current Sales screen. Void is not a refund.</li><li><strong>Procurement:</strong> the create-draft form supports one variant line per order.</li><li><strong>Staff roles:</strong> roles cannot be assigned or changed from the Staff screen.</li><li><strong>Profit:</strong> reports do not calculate profit until product cost data is captured consistently.</li><li><strong>Offline use:</strong> the desktop interface runs locally, but saving and loading business data still needs internet access.</li></ul>
+<p>When a feature is not shown on the screen, do not assume it has happened in the background. Ask the administrator to confirm the supported process.</p>
+</section>
+<div class="no-results hide" id="help-no-results">No matching help topics. Try a different search term.</div>
+</div>
+<footer class="footer">Urban Style by Mila POS · Internal user guide · Keep staff credentials private. Review on-screen confirmations before saving business records.</footer>
+</main>
+</div>
+</div>
+<script>
+(function(){
+  var search=document.getElementById("help-search");
+  var sections=Array.prototype.slice.call(document.querySelectorAll("[data-help-section]"));
+  var noResults=document.getElementById("help-no-results");
+  search.addEventListener("input",function(){
+    var needle=search.value.trim().toLowerCase();
+    var shown=0;
+    sections.forEach(function(section){
+      var match=!needle||section.textContent.toLowerCase().indexOf(needle)!==-1;
+      section.classList.toggle("hide",!match);
+      if(match)shown+=1;
+    });
+    noResults.classList.toggle("hide",shown>0);
+  });
+})();
+</script>
+</body>
+</html>
