@@ -1,18 +1,23 @@
-// Main process: shows a loading screen, waits for the POS API to wake up,
-// then opens the POS web app in the main window. Also checks GitHub Releases
-// for a newer version of this desktop shell and installs it on the next close.
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
-const path = require('path');
-const fs = require('fs');
+const fs = require('node:fs');
+const path = require('node:path');
+const { freePort, prepareConfig, startBackend, waitForBackend } = require('./backend');
+const { startLocalServer } = require('./local-server');
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
-
-// How often to look for a new release while the app stays open.
+const APP_ICON_PATH = path.join(__dirname, '..', 'assets', 'urban-by-mila.ico');
 const UPDATE_CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
 
 let win = null;
-let cancelled = false;
+let backend = null;
+let apiPort = null;
+let localServer = null;
+let starting = false;
+
+function send(channel, payload = {}) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -23,6 +28,7 @@ function createWindow() {
     title: 'Urban Style POS',
     backgroundColor: '#17130F',
     show: false,
+    ...(process.platform === 'win32' && fs.existsSync(APP_ICON_PATH) ? { icon: APP_ICON_PATH } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -30,98 +36,117 @@ function createWindow() {
       sandbox: true,
     },
   });
+
   win.once('ready-to-show', () => win.show());
-  win.on('closed', () => { win = null; cancelled = true; });
-  // Open external links (e.g. help pages) in the default browser, not inside the POS window.
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  showLoading();
+  win.webContents.on('did-finish-load', () => {
+    if (!localServer || !win || !win.webContents.getURL().startsWith(localServer.url)) return;
+    const loader = "(() => { if (document.getElementById('urban-pos-help-loader')) return; const script = document.createElement('script'); script.id = 'urban-pos-help-loader'; script.src = '/help-center.js'; script.async = true; document.head.appendChild(script); })();";
+    win.webContents.executeJavaScript(loader).catch((error) => console.error('Could not load POS help centre:', error.message));
+  });
+  win.on('closed', () => { win = null; });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url) || /^mailto:/i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    if (localServer && url.startsWith(localServer.url)) return;
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    event.preventDefault();
+  });
 }
 
 function showLoading() {
-  win.loadFile(path.join(__dirname, 'loading.html'));
+  return win.loadFile(path.join(__dirname, 'loading.html'));
 }
 
-function send(channel, payload) {
-  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+async function showSetup(reason, envPath) {
+  await win.loadFile(path.join(__dirname, 'setup.html'));
+  send('setup:required', { reason, envPath });
 }
 
-// Ping the API's health endpoint once, with a 5-second timeout.
-async function pingOnce() {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(config.apiUrl.replace(/\/$/, '') + config.healthPath, { signal: controller.signal });
-    if (!res.ok) return false;
-    const body = await res.json().catch(() => null);
-    return !!body && body.status === 'ok';
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// Keep checking until the API answers, updating the loading screen as it goes.
-async function waitForServer() {
-  const started = Date.now();
-  let slowShown = false;
-  while (!cancelled) {
-    const elapsed = Date.now() - started;
-    if (elapsed > config.giveUpAfterMs) {
-      send('startup:failed', { seconds: Math.round(elapsed / 1000) });
-      return false;
-    }
-    if (!slowShown && elapsed > config.slowAfterMs) {
-      send('startup:slow', { seconds: Math.round(elapsed / 1000) });
-      slowShown = true;
-    }
-    send('startup:checking', { seconds: Math.round(elapsed / 1000) });
-    if (await pingOnce()) return true;
-    await new Promise((r) => setTimeout(r, config.checkIntervalMs));
-  }
-  return false;
-}
-
-// Auto-update: only runs in the installed app, so "npm start" on a dev machine skips it.
-// A new version downloads in the background. It is installed when the cashier closes
-// the app (not mid-sale). Errors are logged and never block the POS from opening.
 function setupAutoUpdates() {
   if (!app.isPackaged) return;
-
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-
   autoUpdater.on('update-available', (info) => console.log(`Update ${info.version} found, downloading.`));
   autoUpdater.on('update-downloaded', (info) => console.log(`Update ${info.version} ready. It installs when the app closes.`));
-  autoUpdater.on('error', (err) => console.error('Update check failed:', err && err.message ? err.message : err));
-
+  autoUpdater.on('error', (error) => console.error('Update check failed:', error?.message || error));
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   check();
   setInterval(check, UPDATE_CHECK_EVERY_MS);
 }
 
-async function startUp() {
-  createWindow();
-  setupAutoUpdates();
-  const ready = await waitForServer();
-  if (ready && !cancelled) {
+async function connectAndOpen() {
+  if (starting || !win) return;
+  starting = true;
+  try {
+    await showLoading();
+
+    const setup = prepareConfig(app);
+    if (setup.missing.length) {
+      await showSetup(setup.missing.join('\n'), setup.envPath);
+      return;
+    }
+
+    if (!backend || backend.exitCode !== null || backend.killed) {
+      apiPort = await freePort();
+      backend = await startBackend(app, apiPort, setup.userData);
+      backend.on('error', (error) => console.error('Local API process error:', error.message));
+      backend.on('exit', (code) => {
+        if (code !== null && code !== 0) console.error(`Local API process exited with code ${code}.`);
+      });
+    }
+
+    const ready = await waitForBackend(
+      apiPort,
+      send,
+      config,
+      () => backend && backend.exitCode === null && !backend.killed,
+    );
+
+    if (!ready) {
+      send('startup:failed', {
+        seconds: Math.round(config.giveUpAfterMs / 1000),
+        detail: 'The local API or Neon database did not become ready. Check the .env file and backend.log, then try again.',
+      });
+      return;
+    }
+
+    if (!localServer) {
+      const rendererRoot = app.isPackaged
+        ? path.join(app.getAppPath(), 'renderer')
+        : path.join(__dirname, '..', 'renderer');
+      localServer = await startLocalServer(rendererRoot, apiPort);
+    }
+
     send('startup:ready', {});
-    win.loadURL(config.appUrl);
+    await win.loadURL(localServer.url);
+  } catch (error) {
+    send('startup:failed', {
+      seconds: 0,
+      detail: error && error.message ? error.message : 'The local POS could not start.',
+    });
+  } finally {
+    starting = false;
   }
 }
 
-ipcMain.on('startup:retry', () => {
-  if (!win) return;
-  showLoading();
-  cancelled = false;
-  // Re-run the wait loop from scratch after the loading page has loaded.
-  setTimeout(async () => {
-    const ready = await waitForServer();
-    if (ready && !cancelled) { send('startup:ready', {}); win.loadURL(config.appUrl); }
-  }, 500);
+ipcMain.on('startup:retry', () => connectAndOpen());
+ipcMain.on('startup:quit', () => app.quit());
+ipcMain.handle('setup:open-folder', () => shell.openPath(app.getPath('userData')));
+ipcMain.handle('setup:get-config-path', () => path.join(app.getPath('userData'), '.env'));
+
+app.disableHardwareAcceleration();
+app.whenReady().then(() => {
+  createWindow();
+  setupAutoUpdates();
+  connectAndOpen();
 });
 
-ipcMain.on('startup:quit', () => app.quit());
-
-app.whenReady().then(startUp);
+app.on('before-quit', () => {
+  if (localServer?.server) localServer.server.close();
+  if (backend && backend.exitCode === null) {
+    backend.kill();
+  }
+});
 app.on('window-all-closed', () => app.quit());

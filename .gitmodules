@@ -1,0 +1,4 @@
+[submodule "desktop/backend-src"]
+	path = desktop/backend-src
+	url = https://github.com/kakaingalu/boutique-pos-api.git
+	branch = main

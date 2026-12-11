@@ -1,4 +1,3 @@
-// Loading screen logic. Driven by messages from the main process via the preload bridge.
 const statusEl = document.getElementById('status');
 const detailEl = document.getElementById('detail');
 const actionsEl = document.getElementById('actions');
@@ -13,8 +12,8 @@ function setState({ status, detail, showActions, spinning }) {
 
 window.startup.onChecking(({ seconds }) => {
   setState({
-    status: 'Connecting to the server…',
-    detail: seconds > 0 ? `Still connecting (${seconds}s). Please wait.` : 'This can take up to a minute the first time after a quiet period.',
+    status: 'Starting your local POS…',
+    detail: seconds > 0 ? `Starting the local API (${seconds}s).` : 'Preparing your desktop workspace.',
     showActions: false,
     spinning: true,
   });
@@ -22,28 +21,28 @@ window.startup.onChecking(({ seconds }) => {
 
 window.startup.onSlow(({ seconds }) => {
   setState({
-    status: 'The server is waking up…',
-    detail: `This is taking longer than usual (${seconds}s). The server is starting after a quiet period. It will open automatically.`,
+    status: 'The local service is taking longer…',
+    detail: `Still starting after ${seconds} seconds. The first start can take a little longer.`,
     showActions: false,
     spinning: true,
   });
 });
 
-window.startup.onFailed(({ seconds }) => {
+window.startup.onFailed(({ seconds, detail }) => {
   setState({
-    status: 'Could not reach the server',
-    detail: `The server did not respond after ${seconds} seconds. Check your internet connection, then try again. If it keeps failing, contact the office.`,
+    status: 'Could not start the local POS',
+    detail: detail || `The API did not respond after ${seconds} seconds. Check the setup file and try again.`,
     showActions: true,
     spinning: false,
   });
 });
 
 window.startup.onReady(() => {
-  setState({ status: 'Opening…', detail: '', showActions: false, spinning: true });
+  setState({ status: 'Opening Urban Style POS…', detail: '', showActions: false, spinning: true });
 });
 
 document.getElementById('retry').addEventListener('click', () => {
-  setState({ status: 'Connecting to the server…', detail: 'Trying again.', showActions: false, spinning: true });
+  setState({ status: 'Starting your local POS…', detail: 'Trying again.', showActions: false, spinning: true });
   window.startup.retry();
 });
 document.getElementById('quit').addEventListener('click', () => window.startup.quit());

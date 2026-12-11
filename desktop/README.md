@@ -1,39 +1,61 @@
-# Urban Style POS (Windows desktop)
+# Urban Style POS — Windows desktop
 
-## Set the two URLs first
-Edit `config.json`:
-- `apiUrl`: the Render API address, e.g. https://boutique-pos-api.onrender.com
-- `appUrl`: the address where the POS web app is hosted
+The desktop app is local-first: Electron serves the bundled POS interface from this computer and starts a local FastAPI process. The API connects to the same Neon PostgreSQL database and Cloudinary account used by the web POS. The desktop does not load its main interface from Cloudflare.
 
-## Run it while testing (Windows)
-    npm install
-    npm start
+## Source layout
 
-## Build the Windows installer
-    npm run dist
-The installer is written to the `dist` folder.
+- `renderer/`: static Next.js export copied from the existing web POS, including its routes and assets.
+- `src/`: Electron window, local static host, same-origin API bridge, startup screen and auto-updater.
+- `backend-src/`: private `boutique-pos-api` Git submodule, pinned to a backend commit.
+- `backend-entry.py`: PyInstaller entry point used to bundle FastAPI into the Windows installer.
+- `build-icon.py`: creates a multi-size Windows `.ico` from the receipt branding's hanger emblem before launch and packaging.
+- `renderer/help-center.js` and `renderer/help/index.html`: desktop-only Help button and searchable, offline user guide.
+- `USER_GUIDE.md`: printable repository copy of the user guide.
 
-## What the loading screen does
-1. Opens immediately with "Connecting to the server…".
-2. Checks the API's `/health` endpoint every 3 seconds.
-3. After 20 seconds, says the server is waking up.
-4. When the server answers, opens the POS.
-5. After 90 seconds without an answer, shows "Try again" and "Close".
+## First run
 
-Timings can be changed in `config.json`.
+1. Clone this repository and initialise the private backend submodule:
+   `git submodule update --init --recursive`
+2. Install Node.js 20+ and Python 3.11+ for development.
+3. In `desktop/backend-src`, install backend dependencies with `python -m pip install -r requirements.txt pillow`.
+4. Run `npm install --no-audit --no-fund`, then `npm start` from this directory.
+5. On first launch, the app creates a private `.env` template under Electron's user-data folder and opens the setup screen. Use the button there to open the folder.
+6. Edit `.env` with the Neon pooled `postgresql+psycopg://` URL and the three Cloudinary credentials. Do not use the SQLite example or a Render URL. Keep `AUTH_COOKIE_ENABLED=true`, `AUTH_COOKIE_SECURE=true`, and `AUTO_CREATE_TABLES=false`.
 
-## Notes
-- The installer is not code-signed, so Windows SmartScreen may warn on first install ("More info" > "Run anyway").
-- The POS web app is loaded as a normal website, so the API's CORS settings already allow it. No CORS change is needed for the desktop app.
+The local API tests the Neon connection with a read-only `SELECT 1` before opening the POS. It does not run migrations or change the shared schema. The configuration file is outside the installation directory and outside Git. It contains secrets and must not be shared. Cloudinary credentials are read only by FastAPI, never by renderer JavaScript.
 
-## Updates
-The installed app checks this repo's GitHub Releases on launch and every 4 hours. A new version downloads in the background and installs the next time the app is closed, so it never interrupts a sale.
+## Run in development
 
-To ship an update:
-1. Bump `version` in `desktop/package.json` (for example, 1.0.1 to 1.0.2).
-2. Commit and push to `main`.
-3. GitHub Actions builds the installer and publishes it as a release tagged `vX.Y.Z`.
+From `desktop/`:
+```bash
+npm install --no-audit --no-fund
+npm start
+```
 
-If the version is not bumped, the workflow skips the release. This is intentional, so the same version is never published twice.
+The private backend submodule must be initialised, and Python dependencies must already be installed. The desktop launches Uvicorn on a random loopback-only port and serves the static frontend from a separate loopback-only port.
 
-Updates only cover the desktop shell. The POS itself loads from the web, so changes to the HTML site reach the app on its next launch without a new release.
+## Build the Windows installer locally
+
+From a Windows development environment with Python 3.11+:
+```powershell
+npm install --no-audit --no-fund
+python -m pip install -r backend-src/requirements.txt pyinstaller pillow
+npm run dist
+```
+
+The Windows icon is generated in six standard sizes from the existing gold hanger mark used in the receipt branding. The desktop window also loads a local Help button and searchable guide without modifying the hosted web POS. The backend is bundled with PyInstaller; the installed application does not require Python. The installer is created under `desktop/dist/`.
+
+## GitHub Actions
+
+The Windows build checks out the private backend submodule. Add a repository secret named `BACKEND_REPO_READ_TOKEN` with read-only Contents access to `kakaingalu/boutique-pos-api`. Feature-branch builds upload an installer as a workflow artifact and do not publish a release. Only a versioned build on `main` publishes a GitHub Release for Electron auto-updates.
+
+## Shared data and limitations
+
+The desktop and web clients use the same Neon database and Cloudinary account, so successful changes appear in both. The desktop's local API is not public and is not exposed to the internet. The web POS continues using its existing Cloudflare-to-Render API route. If Render is unavailable, the web fallback may be unavailable even while the desktop works. The desktop still needs internet access for Neon and Cloudinary; this is not offline transaction mode.
+
+The `.env` file is stored under the current Windows user profile. It is not shipped in the installer or accessible to renderer JavaScript, but a person with local administrator access to the computer can still inspect local files. The installer is not code-signed yet, so Windows SmartScreen may show a first-run warning.
+
+
+## User help
+
+The desktop app injects a Help button into its local POS window and opens the bundled guide from `desktop/renderer/help/`. The guide covers sign-in, register, checkout and payment handling, receipts, products, sales, inventory, customers, procurement, staff, reports, settings and troubleshooting. Keep `desktop/USER_GUIDE.md` aligned with the in-app guide when workflows change.

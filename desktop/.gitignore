@@ -1,0 +1,8 @@
+node_modules/
+dist/
+backend-build/
+backend-pyinstaller-work/
+.env
+.env.*
+!.env.example
+assets/*.ico

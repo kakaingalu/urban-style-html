@@ -1,12 +1,14 @@
 {
   "name": "urban-style-pos",
   "productName": "Urban Style POS",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Urban Style by Mila point of sale for Windows",
   "main": "src/main.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "start": "npm run build:icon && electron .",
+    "build:backend": "python -m PyInstaller --noconfirm --clean --onedir --name UrbanPOSAPI --paths backend-src --collect-submodules app --collect-all uvicorn --collect-all fastapi --collect-all starlette --collect-all sqlalchemy --collect-all pydantic --collect-all pydantic_settings --collect-all argon2 --collect-all psycopg --collect-all psycopg_binary --collect-all openpyxl --collect-all multipart --distpath backend-build --workpath backend-pyinstaller-work backend-entry.py",
+    "dist": "npm run build:icon && npm run build:backend && electron-builder --win nsis",
+    "build:icon": "python build-icon.py"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -18,9 +20,36 @@
   "build": {
     "appId": "com.urbanbymila.pos",
     "productName": "Urban Style POS",
-    "files": ["src/**/*", "config.json", "package.json"],
-    "win": { "target": "nsis" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      ".env.example",
+      "config.json",
+      "package.json",
+      "assets/**/*",
+      "USER_GUIDE.md"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-build/UrbanPOSAPI",
+        "to": "backend/UrbanPOSAPI",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/urban-by-mila.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/urban-by-mila.ico",
+      "uninstallerIcon": "assets/urban-by-mila.ico",
+      "installerHeaderIcon": "assets/urban-by-mila.ico"
+    },
     "publish": [
       {
         "provider": "github",
