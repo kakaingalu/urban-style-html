@@ -54,13 +54,11 @@ jobs:
         shell: bash
         run: |
           TAG="${{ steps.version.outputs.tag }}"
-          if gh release view "$TAG" > /dev/null 2>&1; then
+          EXISTING_TAGS=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          if printf '%s\n' "$EXISTING_TAGS" | grep -qxF "$TAG"; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-          elif gh release view "$TAG" 2>&1 | grep -qi "not found"; then
-            echo "exists=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Could not check release status for $TAG" >&2
-            exit 1
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Fail on push if version was not bumped
