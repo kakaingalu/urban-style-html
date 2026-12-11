@@ -9,8 +9,6 @@ const RENDERER_DIR = path.resolve("desktop/renderer");
 // 7098e8ae7c0315f52473e4c31f87270574acdfac. The desktop-only Help centre
 // is intentionally excluded and preserved by this sync.
 const STATIC_FILES = [
-  "404.html",
-  "404/index.html",
   "_next/static/bkmwOqHFOfEVRYCUQOTZ6/_buildManifest.js",
   "_next/static/bkmwOqHFOfEVRYCUQOTZ6/_ssgManifest.js",
   "_next/static/chunks/101-2c37b329f6243ab0.js",
@@ -130,7 +128,7 @@ try {
   // Only replace Next/static-export output after every source file has passed
   // validation. Keep desktop-only help pages and help-center.js untouched.
   for (const item of [
-    "_next", "404", "pos", "receipt", "404.html", "index.html", "index.txt",
+    "_next", "pos", "receipt", "index.html", "index.txt",
     "apple-icon.png", "icon.svg", "urban-by-mila-logo.svg",
   ]) {
     await fs.rm(path.join(RENDERER_DIR, item), { recursive: true, force: true });
