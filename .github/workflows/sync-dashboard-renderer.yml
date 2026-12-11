@@ -1,0 +1,43 @@
+name: Sync desktop renderer from merged web export
+
+on:
+  push:
+    branches:
+      - feature/dashboard-improvements-desktop-sync
+    paths:
+      - ".github/workflows/sync-dashboard-renderer.yml"
+      - "scripts/sync-dashboard-renderer.mjs"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-renderer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out desktop application
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download the exact merged web export into the desktop renderer
+        run: node scripts/sync-dashboard-renderer.mjs
+
+      - name: Commit renderer changes to this feature branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add desktop/renderer
+          if git diff --cached --quiet; then
+            echo "Renderer already matches the merged web export."
+            exit 0
+          fi
+          git commit -m "Sync merged dashboard improvements into desktop renderer"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
