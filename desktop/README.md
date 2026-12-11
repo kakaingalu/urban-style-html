@@ -9,6 +9,8 @@ The desktop app is local-first: Electron serves the bundled POS interface from t
 - `backend-src/`: private `boutique-pos-api` Git submodule, pinned to a backend commit.
 - `backend-entry.py`: PyInstaller entry point used to bundle FastAPI into the Windows installer.
 - `build-icon.py`: creates a multi-size Windows `.ico` from the receipt branding's hanger emblem before launch and packaging.
+- `renderer/help-center.js` and `renderer/help/index.html`: desktop-only Help button and searchable, offline user guide.
+- `USER_GUIDE.md`: printable repository copy of the user guide.
 
 ## First run
 
@@ -41,7 +43,7 @@ python -m pip install -r backend-src/requirements.txt pyinstaller pillow
 npm run dist
 ```
 
-The Windows icon is generated in six standard sizes from the existing gold hanger mark used in the receipt branding. The backend is bundled with PyInstaller; the installed application does not require Python. The installer is created under `desktop/dist/`.
+The Windows icon is generated in six standard sizes from the existing gold hanger mark used in the receipt branding. The desktop window also loads a local Help button and searchable guide without modifying the hosted web POS. The backend is bundled with PyInstaller; the installed application does not require Python. The installer is created under `desktop/dist/`.
 
 ## GitHub Actions
 
@@ -52,3 +54,8 @@ The Windows build checks out the private backend submodule. Add a repository sec
 The desktop and web clients use the same Neon database and Cloudinary account, so successful changes appear in both. The desktop's local API is not public and is not exposed to the internet. The web POS continues using its existing Cloudflare-to-Render API route. If Render is unavailable, the web fallback may be unavailable even while the desktop works. The desktop still needs internet access for Neon and Cloudinary; this is not offline transaction mode.
 
 The `.env` file is stored under the current Windows user profile. It is not shipped in the installer or accessible to renderer JavaScript, but a person with local administrator access to the computer can still inspect local files. The installer is not code-signed yet, so Windows SmartScreen may show a first-run warning.
+
+
+## User help
+
+The desktop app injects a Help button into its local POS window and opens the bundled guide from `desktop/renderer/help/`. The guide covers sign-in, register, checkout and payment handling, receipts, products, sales, inventory, customers, procurement, staff, reports, settings and troubleshooting. Keep `desktop/USER_GUIDE.md` aligned with the in-app guide when workflows change.
