@@ -30,10 +30,20 @@ jobs:
             echo "::error::Add SOURCE_REPO_READ_TOKEN to this repository. It needs Actions: read access to kakaingalu/urban-style-by-mila-html."
             exit 1
           fi
-          curl --fail --location --retry 2 \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
+          API_HEADERS=(-H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
+          for CHECK_URL in \
+            "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html" \
+            "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html/actions/artifacts/16577835121"; do
+            CODE=$(curl --silent --show-error "${API_HEADERS[@]}" --output "$RUNNER_TEMP/check.json" --write-out "%{http_code}" "$CHECK_URL")
+            echo "Access check: $CHECK_URL -> HTTP $CODE"
+            cat "$RUNNER_TEMP/check.json"
+            echo
+            if [ "$CODE" != "200" ]; then
+              echo "::error::SOURCE_REPO_READ_TOKEN cannot access the source repository or its Actions artifact. Check the token's selected repository and Actions: Read-only permission."
+              exit 1
+            fi
+          done
+          curl --fail --location --retry 2 "${API_HEADERS[@]}" \
             "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html/actions/artifacts/16577835121/zip" \
             --output "$RUNNER_TEMP/source-export.zip"
           mkdir -p "$RUNNER_TEMP/source-export"
