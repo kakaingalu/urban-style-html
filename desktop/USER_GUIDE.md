@@ -11,6 +11,31 @@
 
 The desktop interface runs locally, but it still needs internet access to reach the shared business database and image service. It is not an offline sales system.
 
+## New Staff: first-day checklist
+1. Sign in using the Staff account and credentials created by the administrator. Never use another person's account.
+2. If prompted, complete the forced password change. Re-enter the temporary password and set a different password with at least 12 characters.
+3. Learn the Register: search for a product, choose the exact colour and size, confirm the price and add it to the bag.
+4. Review quantities, customer selection and total with the customer before checkout.
+5. Receive cash, confirm M-Pesa externally, or take card payment on the terminal before selecting the recorded payment method. These choices do not collect money.
+6. Wait for the POS to confirm the sale, then print the receipt. Do not retry an uncertain checkout until Sales history has been checked.
+7. Use Sales to review your own sales from today. Use Customers to search existing customer records.
+8. Create and submit a procurement draft only when your manager asks you to raise a stock request. Staff cannot approve orders or receive stock.
+9. Sign out when your shift ends.
+
+Staff can use the Register, view catalogue stock, search/view customers and view their own sales today. Ask an administrator for new products, price changes, stock adjustments, supplier changes, procurement approval/receiving, staff account changes, business profile edits and reports. Do not borrow an administrator login.
+
+## New Administrator: first-time setup checklist
+1. Secure the administrator account and complete the forced password change if prompted.
+2. Confirm Business Profile: business name, currency, address, phone, KRA PIN and receipt footer. Upload the approved logo and save the profile.
+3. Create the categories and collections used by the boutique.
+4. Add product styles, then create each sellable colour/size variant with a unique SKU and correct price. Upload clear product photos.
+5. Verify opening stock per variant and record any correction through Inventory with a note.
+6. Add suppliers before creating purchase drafts. Review submitted drafts, approve/reject with reasons, and receive only goods physically delivered.
+7. Create a unique account for each staff member and share any temporary password privately. The current Staff screen creates Staff accounts only; it does not support role assignment.
+8. Check the printer, receipt logo and paper size (58 mm, 80 mm or A4). Brief staff on register, payment and receipt steps.
+
+Daily administrator checks include low stock and movements, submitted purchase drafts, void requests, staff account status, and sales/inventory/staff reports. Remember: sales revenue is not profit, and a void is not a cash refund.
+
 ## Accounts and first sign-in
 - Select Administrator or Staff on the sign-in page.
 - When using a temporary password, sign in and complete the forced password-change step.
