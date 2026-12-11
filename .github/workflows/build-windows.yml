@@ -48,7 +48,7 @@ jobs:
           python -m pip install -r backend-src/requirements.txt pyinstaller
 
       - name: Install Electron dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build local FastAPI executable
         run: npm run build:backend
