@@ -30,10 +30,14 @@ jobs:
             echo "::error::Add SOURCE_REPO_READ_TOKEN to this repository. It needs Actions: read access to kakaingalu/urban-style-by-mila-html."
             exit 1
           fi
-          gh run download 48890876107 \
-            --repo kakaingalu/urban-style-by-mila-html \
-            --name urban-style-dashboard-static \
-            --dir "$RUNNER_TEMP/source-export"
+          curl --fail --location --retry 2 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html/actions/artifacts/16577835121/zip" \
+            --output "$RUNNER_TEMP/source-export.zip"
+          mkdir -p "$RUNNER_TEMP/source-export"
+          unzip -q "$RUNNER_TEMP/source-export.zip" -d "$RUNNER_TEMP/source-export"
 
       - name: Validate and sync the static export
         env:
