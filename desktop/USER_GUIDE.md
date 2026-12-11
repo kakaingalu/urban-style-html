@@ -1,0 +1,135 @@
+# Urban Style by Mila POS — User Guide
+
+*Internal operating guide · December 2026*
+
+## Quick start
+1. Sign in using the correct account type (Administrator or Staff) and the credentials issued for your account.
+2. Open **Register** to make a sale. Use **Dashboard** for a quick view of catalogue and stock health.
+3. Search for a product, choose an available colour and size, then add it to the bag.
+4. Review the bag, select a customer when appropriate, check the total and take payment.
+5. Record the sale only after payment has been received or Paystack confirms it. Print the receipt.
+
+The desktop interface runs locally, but it still needs internet access to reach the shared business database and image service. It is not an offline sales system.
+
+## Accounts and first sign-in
+- Select Administrator or Staff on the sign-in page.
+- When using a temporary password, sign in and complete the forced password-change step.
+- Choose a new password of at least 12 characters. Do not use the username or temporary password.
+- Temporary passwords generated for staff are shown once. Share them privately, never in a group chat.
+- Sign out when you finish using the till.
+
+## Register
+1. Search styles by name or filter by category and collection.
+2. Select an available colour and size on the product card.
+3. Check the displayed variant price and choose **Add to bag**.
+4. Review each line in the bag. Adjust quantity or remove a line as needed. The app will not allow quantities above available stock.
+5. Select a saved customer if the sale should be linked to a customer; otherwise it remains a Walk-in sale.
+6. Open checkout to review the sale. Refresh stock if the bag has changed or stock is stale.
+
+## Checkout and payments
+Review the customer, products, variants, quantities, discounts and total before confirming.
+
+**Regular payment recording**
+- **Cash:** count and receive the cash first, then select Cash and confirm.
+- **M-Pesa:** confirm payment on the phone or till first, then select M-Pesa and confirm. This option does not send an STK push.
+- **Card:** take payment on the card terminal first, then select Card and confirm. This option does not process the card payment.
+
+Selecting Cash, M-Pesa or Card records the payment method; it does not collect the money.
+
+**Paystack online payment**
+1. Enter the customer's email and create a payment link.
+2. The customer completes payment on Paystack's page.
+3. Keep checkout open while the system checks the payment.
+4. The backend records the sale after payment confirmation and clears the bag.
+
+Do not take payment again if the system says payment was received but needs review. Keep the payment reference and ask an administrator to check it.
+
+If the checkout result is uncertain, do not immediately retry. Check Sales history or ask an administrator to verify whether the sale was recorded.
+
+## Receipts
+- Print the customer copy after the sale is recorded. Use the shop copy when it is available and required.
+- Choose A4 or Small receipt. For thermal paper, choose 58 mm or 80 mm.
+- Check the Windows print dialog for the correct printer and paper size.
+- The print preference is stored in the current browser/user profile.
+- The uploaded business logo, contact information, KRA PIN and receipt footer come from the saved Business Profile. A digital receipt QR appears when a digital receipt link is available.
+
+## Products and catalogue (Administrator)
+- Create a product style with name, category, optional description and tax classification.
+- Add sellable variants with colour, size, SKU and price. Use suggested values or add a new colour/size.
+- Upload product images from the product detail.
+- Create categories and collections as needed; collections make it easier to filter products at the register.
+- Update product details, variant prices and active status.
+- Use **Find Duplicate Products** before recreating products that may already exist, including inactive products.
+- **Hide from selling (keep history)** removes the product from the active catalogue while retaining business history.
+- Permanent deletion is irreversible and subject to a dependency preview. Read blockers, set stock to zero where required, type the exact product name and enter a reason. If unsure, keep the history instead.
+
+## Sales history
+- Search by receipt number or customer. Apply date and payment-method filters. Administrators can also filter by cashier.
+- Staff can view their own sales for today; administrators have wider access.
+- Open **Details** to review the receipt and recorded items.
+- An administrator can void an eligible completed sale by entering a reason.
+
+**Void is not a refund.** Voiding reverses the sale and restores stock, but it does not issue or record a cash refund. The current Sales screen does not expose a return/refund workflow. Follow the boutique's approved back-office process and ask an administrator to verify the records.
+
+## Inventory
+- Stock is tracked by sellable variant (colour and size).
+- Stock Overview shows quantities, SKU, reorder alert and status.
+- Low-stock variants are returned by the backend rule.
+- Administrators can add stock by selecting the exact variant, entering the quantity and writing a note. Each adjustment appears in stock movement history.
+- Use Procurement to receive an approved purchase order. Do not record the same delivery again as a manual restock.
+- Staff can review catalogue quantities but cannot use administrator stock-adjustment tools.
+
+## Customers
+- Search customers by name or phone and open **Details**.
+- Administrators can create and edit profiles and view customer purchase history.
+- Staff can search and view customer details, then select the customer during checkout.
+- Check phone numbers and search for an existing profile before creating a new one.
+
+## Procurement and suppliers
+- Administrators create supplier records and maintain supplier activation.
+- Create a draft using a supplier, product variant, quantity and unit cost.
+- Open the order to review its reference, line, quantities and total. Draft lines can be edited while the order remains editable.
+- Submit the draft. Administrators approve or reject submitted orders; rejection and cancellation require a reason.
+- Only approved orders can be received. Use **Receive outstanding** when goods physically arrive and verify the quantities first.
+- Review the order event history and receipt records after each action.
+
+The current create-draft form supports one variant line per order. Create separate drafts for separate variants. Staff can create and submit drafts; supplier management, approval, cancellation and receiving are administrator-controlled.
+
+## Staff accounts (Administrator)
+- Create a staff account using a unique username and display name.
+- Provide an initial password or use the temporary-password flow.
+- Update display names, suspend or activate accounts, and reset passwords.
+- Share temporary passwords privately; they are shown once.
+- The current Staff screen does not support role assignment. New accounts receive the Staff role provided by the service.
+
+## Reports (Administrator)
+- Select optional From and To dates, then choose **Apply period**. Choose **Reset** to return to the default period.
+- Review transactions, gross sales, refunds and net sales.
+- Use Sales by Period, Best-selling Variants, Inventory Health and Staff Activity for more detail.
+- The report does not calculate profit: the backend displays why profit is unavailable because product cost data is not yet sufficient for a reliable calculation. Do not treat sales revenue as profit.
+
+## Settings
+**Business Profile:** administrators can update the business name, logo, brand colours, currency, address, phone, KRA PIN and receipt footer. Upload the logo and save the profile to apply it to receipts.
+
+**Appearance:** choose an accent preset for the current browser or reset to Antique Gold. Appearance preferences are stored locally in the browser and do not change the shared business profile.
+
+Staff can view business profile settings but cannot save profile changes.
+
+## Troubleshooting
+- **Catalogue or stock not loading:** check internet access, use Refresh, then close and reopen the desktop POS if needed. Contact the administrator if it persists.
+- **Variant cannot be added:** choose an available colour and size; refresh stock and check the variant is active.
+- **Sale result uncertain:** do not repeat checkout. Check Sales history or ask an administrator to verify the transaction.
+- **Paystack payment needs review:** do not take payment again. Keep the reference and ask an administrator to investigate.
+- **Receipt width is wrong:** select A4 or the correct thermal width (58 mm or 80 mm), then confirm the printer paper setting in Windows.
+- **Image upload fails:** check the file type and configured size limit, then ask an administrator to check upload-service configuration if it continues.
+- **Management action is blocked:** the action may be administrator-only. Ask the administrator instead of using another person's login.
+- **Desktop cannot connect:** the app needs internet access to reach the shared database and image service. Check the network and contact the administrator if startup still fails.
+
+## Current limitations
+- The Sales screen does not expose return/refund actions. Void is not a substitute for a refund.
+- Procurement draft creation supports one variant line per order.
+- Staff roles cannot be assigned or changed from the Staff screen.
+- Profit is not available until cost data is captured consistently.
+- The desktop shell runs locally but business data still requires internet access.
+
+When an action is not visible in the POS, do not assume that it has happened in the background. Ask the administrator to confirm the supported process.
