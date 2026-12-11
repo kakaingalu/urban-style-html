@@ -27,7 +27,8 @@
       ".env.example",
       "config.json",
       "package.json",
-      "assets/**/*"
+      "assets/**/*",
+      "USER_GUIDE.md"
     ],
     "extraResources": [
       {
