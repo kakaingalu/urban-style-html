@@ -17,9 +17,9 @@ The desktop app is local-first: Electron serves the bundled POS interface from t
 3. In `desktop/backend-src`, install backend dependencies with `python -m pip install -r requirements.txt`.
 4. Run `npm ci`, then `npm start` from this directory.
 5. On first launch, the app creates a private `.env` template under Electron's user-data folder and opens the setup screen. Use the button there to open the folder.
-6. Edit `.env` with the Neon pooled `postgresql+psycopg://` URL and the three Cloudinary credentials. Do not use the SQLite example or a Render URL. Keep `AUTH_COOKIE_ENABLED=true` and `AUTO_CREATE_TABLES=false`.
+6. Edit `.env` with the Neon pooled `postgresql+psycopg://` URL and the three Cloudinary credentials. Do not use the SQLite example or a Render URL. Keep `AUTH_COOKIE_ENABLED=true`, `AUTH_COOKIE_SECURE=true`, and `AUTO_CREATE_TABLES=false`.
 
-The configuration file is outside the installation directory and outside Git. It contains secrets and must not be shared. The existing Neon database schema is not changed by desktop startup; migrations remain a separate, deliberate operation. Cloudinary credentials are read only by FastAPI, never by renderer JavaScript.
+The local API tests the Neon connection with a read-only `SELECT 1` before opening the POS. It does not run migrations or change the shared schema. The configuration file is outside the installation directory and outside Git. It contains secrets and must not be shared. Cloudinary credentials are read only by FastAPI, never by renderer JavaScript.
 
 ## Run in development
 
@@ -50,4 +50,4 @@ The Windows build checks out the private backend submodule. Add a repository sec
 
 The desktop and web clients use the same Neon database and Cloudinary account, so successful changes appear in both. The desktop's local API is not public and is not exposed to the internet. The web POS continues using its existing Cloudflare-to-Render API route. If Render is unavailable, the web fallback may be unavailable even while the desktop works. The desktop still needs internet access for Neon and Cloudinary; this is not offline transaction mode.
 
-The installer is not code-signed yet, so Windows SmartScreen may show a first-run warning.
+The `.env` file is stored under the current Windows user profile. It is not shipped in the installer or accessible to renderer JavaScript, but a person with local administrator access to the computer can still inspect local files. The installer is not code-signed yet, so Windows SmartScreen may show a first-run warning.

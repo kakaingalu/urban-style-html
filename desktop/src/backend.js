@@ -49,6 +49,9 @@ function validateEnvironment(text) {
   if (parseEnv(text, 'AUTH_COOKIE_SECURE').toLowerCase() !== 'true') {
     missing.push('Set AUTH_COOKIE_SECURE=true for the local desktop session cookie.');
   }
+  if (parseEnv(text, 'AUTH_COOKIE_SAMESITE').toLowerCase() !== 'lax') {
+    missing.push('Set AUTH_COOKIE_SAMESITE=lax for the local desktop session cookie.');
+  }
   if (parseEnv(text, 'AUTO_CREATE_TABLES').toLowerCase() === 'true') {
     missing.push('Set AUTO_CREATE_TABLES=false. The desktop must not create or alter the shared Neon schema.');
   }
@@ -61,8 +64,9 @@ function prepareConfig(app) {
   const templatePath = path.join(app.getAppPath(), '.env.example');
 
   fs.mkdirSync(userData, { recursive: true });
-  if (!fs.existsSync(envPath)) {
-    fs.copyFileSync(templatePath, envPath);
+  if (!fs.existsSync(envPath)) fs.copyFileSync(templatePath, envPath);
+  if (process.platform !== 'win32') {
+    try { fs.chmodSync(envPath, 0o600); } catch { /* Keep the user's existing permissions. */ }
   }
   const content = fs.readFileSync(envPath, 'utf8');
   return { userData, envPath, missing: validateEnvironment(content) };
@@ -85,8 +89,17 @@ function childEnvironment() {
   return env;
 }
 
+function attachLogs(child, userData) {
+  const logPath = path.join(userData, 'backend.log');
+  fs.writeFileSync(logPath, `Urban Style local API started ${new Date().toISOString()}\n`);
+  for (const stream of [child.stdout, child.stderr]) {
+    if (stream) stream.on('data', (chunk) => fs.appendFile(logPath, chunk, () => {}));
+  }
+}
+
 async function startBackend(app, port, userData) {
   const options = { cwd: userData, env: childEnvironment(), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] };
+  let child;
 
   if (app.isPackaged) {
     const executable = path.join(
@@ -96,27 +109,28 @@ async function startBackend(app, port, userData) {
       'UrbanPOSAPI.exe',
     );
     if (!fs.existsSync(executable)) throw new Error('The packaged local API service is missing.');
-    return spawn(executable, ['--port', String(port)], options);
+    child = spawn(executable, ['--port', String(port)], options);
+  } else {
+    const backendRoot = path.resolve(__dirname, '..', 'backend-src');
+    if (!fs.existsSync(path.join(backendRoot, 'app', 'main.py'))) {
+      throw new Error('The private backend submodule is not ready. Run: git submodule update --init --recursive');
+    }
+
+    const runner = path.resolve(__dirname, '..', 'backend-entry.py');
+    const windows = process.platform === 'win32';
+    const command = windows ? 'py' : 'python3';
+    const args = windows ? ['-3', runner, '--port', String(port)] : [runner, '--port', String(port)];
+    child = spawn(command, args, {
+      ...options,
+      env: {
+        ...options.env,
+        PYTHONPATH: [backendRoot, options.env.PYTHONPATH].filter(Boolean).join(path.delimiter),
+      },
+    });
   }
 
-  const backendRoot = path.resolve(__dirname, '..', 'backend-src');
-  if (!fs.existsSync(path.join(backendRoot, 'app', 'main.py'))) {
-    throw new Error('The private backend submodule is not ready. Run: git submodule update --init --recursive');
-  }
-
-  const windows = process.platform === 'win32';
-  const command = windows ? 'py' : 'python3';
-  const args = windows
-    ? ['-3', '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(port)]
-    : ['-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(port)];
-
-  return spawn(command, args, {
-    ...options,
-    env: {
-      ...options.env,
-      PYTHONPATH: [backendRoot, options.env.PYTHONPATH].filter(Boolean).join(path.delimiter),
-    },
-  });
+  attachLogs(child, userData);
+  return child;
 }
 
 async function waitForBackend(port, send, config, isAlive) {
@@ -144,7 +158,7 @@ async function waitForBackend(port, send, config, isAlive) {
         if (body && body.status === 'ok') return true;
       }
     } catch {
-      // The service may still be importing its modules or opening the database pool.
+      // The service may still be checking Neon or importing its modules.
     } finally {
       clearTimeout(timeout);
     }

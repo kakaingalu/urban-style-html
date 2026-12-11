@@ -100,7 +100,7 @@ async function connectAndOpen() {
     if (!ready) {
       send('startup:failed', {
         seconds: Math.round(config.giveUpAfterMs / 1000),
-        detail: 'The local API did not become ready. Check the .env file and the backend log, then try again.',
+        detail: 'The local API or Neon database did not become ready. Check the .env file and backend.log, then try again.',
       });
       return;
     }
