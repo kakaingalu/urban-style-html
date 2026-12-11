@@ -126,11 +126,11 @@ function startLocalServer(rendererRoot, backendPort) {
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
+    server.listen(0, 'localhost', () => {
       const address = server.address();
       resolve({
         server,
-        url: `http://127.0.0.1:${address.port}/`,
+        url: `http://localhost:${address.port}/`,
       });
     });
   });
