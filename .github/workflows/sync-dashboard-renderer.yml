@@ -21,12 +21,23 @@ jobs:
           ref: ${{ github.ref_name }}
           persist-credentials: true
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+      - name: Download the tested export from the private source repository
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+        shell: bash
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add SOURCE_REPO_READ_TOKEN to this repository. It needs Actions: read access to kakaingalu/urban-style-by-mila-html."
+            exit 1
+          fi
+          gh run download 48890876107 \
+            --repo kakaingalu/urban-style-by-mila-html \
+            --name urban-style-dashboard-static \
+            --dir "$RUNNER_TEMP/source-export"
 
-      - name: Download the exact merged web export into the desktop renderer
+      - name: Validate and sync the static export
+        env:
+          SOURCE_EXPORT_DIR: ${{ runner.temp }}/source-export
         run: node scripts/sync-dashboard-renderer.mjs
 
       - name: Commit renderer changes to this feature branch

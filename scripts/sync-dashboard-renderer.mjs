@@ -2,13 +2,15 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-const SOURCE_URL = "https://b2db719b.urban-style-by-mila-html.pages.dev";
+const SOURCE_EXPORT_DIR = path.resolve(process.env.SOURCE_EXPORT_DIR || "source-export");
 const RENDERER_DIR = path.resolve("desktop/renderer");
 
 // Manifest from the successful static export for source commit
-// 7098e8ae7c0315f52473e4c31f87270574acdfac. The desktop-only Help centre
-// is intentionally excluded and preserved by this sync.
+// 7098e8ae7c0315f52473e4c31f87270574acdfac. Desktop-only Help centre files
+// are intentionally excluded and remain in the renderer.
 const STATIC_FILES = [
+  "404.html",
+  "404/index.html",
   "_next/static/bkmwOqHFOfEVRYCUQOTZ6/_buildManifest.js",
   "_next/static/bkmwOqHFOfEVRYCUQOTZ6/_ssgManifest.js",
   "_next/static/chunks/101-2c37b329f6243ab0.js",
@@ -84,28 +86,25 @@ const STATIC_FILES = [
   "urban-by-mila-logo.svg",
 ];
 
-function validatePayload(file, bytes, contentType) {
-  if (bytes.length === 0) throw new Error(`Empty response for ${file}`);
+function validatePayload(file, bytes) {
+  if (bytes.length === 0) throw new Error(`Empty artifact file: ${file}`);
   if (file.endsWith(".html")) {
     const head = bytes.subarray(0, 512).toString("utf8").toLowerCase();
     if (!head.includes("<!doctype html") && !head.includes("<html")) {
-      throw new Error(`Unexpected HTML payload for ${file}`);
+      throw new Error(`Unexpected HTML payload: ${file}`);
     }
   }
   if (file.endsWith(".js") || file.endsWith(".css")) {
     const head = bytes.subarray(0, 512).toString("utf8").toLowerCase();
     if (head.includes("<!doctype html") || head.includes("<html")) {
-      throw new Error(`Server returned an HTML fallback instead of ${file}`);
+      throw new Error(`Invalid HTML fallback in asset: ${file}`);
     }
   }
   if (file.endsWith(".png") && !(bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)) {
-    throw new Error(`Invalid PNG payload for ${file}`);
+    throw new Error(`Invalid PNG asset: ${file}`);
   }
   if (file.endsWith(".woff2") && bytes.subarray(0, 4).toString("ascii") !== "wOF2") {
-    throw new Error(`Invalid WOFF2 payload for ${file}`);
-  }
-  if (contentType.includes("text/html") && !file.endsWith(".html")) {
-    throw new Error(`Unexpected HTML content type for ${file}: ${contentType}`);
+    throw new Error(`Invalid WOFF2 asset: ${file}`);
   }
 }
 
@@ -115,20 +114,18 @@ await fs.mkdir(stagedRoot, { recursive: true });
 
 try {
   for (const file of STATIC_FILES) {
-    const encodedPath = file.split("/").map(encodeURIComponent).join("/");
-    const response = await fetch(`${SOURCE_URL}/${encodedPath}`, { redirect: "follow" });
-    if (!response.ok) throw new Error(`Could not fetch ${file}: HTTP ${response.status}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    validatePayload(file, bytes, response.headers.get("content-type") || "");
+    const source = path.join(SOURCE_EXPORT_DIR, file);
+    const bytes = await fs.readFile(source);
+    validatePayload(file, bytes);
     const destination = path.join(stagedRoot, file);
     await fs.mkdir(path.dirname(destination), { recursive: true });
     await fs.writeFile(destination, bytes);
   }
 
-  // Only replace Next/static-export output after every source file has passed
-  // validation. Keep desktop-only help pages and help-center.js untouched.
+  // Stage and validate everything before touching the current frontend.
+  // The desktop-only help directory and help-center.js are kept intact.
   for (const item of [
-    "_next", "pos", "receipt", "index.html", "index.txt",
+    "_next", "404", "pos", "receipt", "404.html", "index.html", "index.txt",
     "apple-icon.png", "icon.svg", "urban-by-mila-logo.svg",
   ]) {
     await fs.rm(path.join(RENDERER_DIR, item), { recursive: true, force: true });
@@ -145,7 +142,7 @@ try {
   }
   await copyDirectory(stagedRoot, RENDERER_DIR);
 
-  console.log(`Synced and validated ${STATIC_FILES.length} export files from ${SOURCE_URL}`);
+  console.log(`Synced and validated ${STATIC_FILES.length} export files from the tested GitHub artifact.`);
   console.log("Preserved desktop-only renderer/help and renderer/help-center.js.");
 } finally {
   await fs.rm(tempRoot, { recursive: true, force: true });
