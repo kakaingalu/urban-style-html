@@ -46,6 +46,7 @@ details p{margin-bottom:2px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mini{padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 .mini strong{display:block;color:var(--gold2)}
+.role-link{display:block;color:var(--muted);text-decoration:none;transition:border-color .16s ease,background .16s ease}.role-link:hover{border-color:var(--gold);background:#33291d}.role-link span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--muted)}
 .hide{display:none!important}
 .no-results{padding:18px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
 .footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--subtle);font-size:12px}
@@ -62,10 +63,11 @@ details p{margin-bottom:2px}
 <h1>Help &amp; User Guide</h1>
 <p class="intro">A practical guide for administrators and sales staff. Use the sections below to learn the daily sales flow, manage the catalogue and stock, and understand what each screen can and cannot do.</p>
 <div class="callout"><strong>Before recording a sale:</strong> confirm that payment has actually been received. The regular Cash, M-Pesa and Card choices record the payment method; they do not collect payment. Online Paystack checkout is a separate flow.</div>
+<div class="grid" style="margin-top:16px"><a class="mini role-link" href="#staff-start"><strong>I am new Staff</strong><span>Start with the till, customer selection, payments, receipts and your daily sales.</span></a><a class="mini role-link" href="#admin-start"><strong>I am an Administrator</strong><span>Start with business setup, products, stock, staff accounts and reporting.</span></a></div>
 </header>
 <div class="layout">
 <nav class="nav" aria-label="Help topics">
-<a href="#quick-start">Quick start</a><a href="#accounts">Sign in &amp; accounts</a><a href="#register">Register</a><a href="#checkout">Checkout &amp; payments</a><a href="#receipts">Receipts</a><a href="#products">Products</a><a href="#sales">Sales history</a><a href="#inventory">Inventory</a><a href="#customers">Customers</a><a href="#procurement">Procurement</a><a href="#staff">Staff</a><a href="#reports">Reports</a><a href="#settings">Settings</a><a href="#troubleshooting">Troubleshooting</a><a href="#limits">Current limitations</a>
+<a href="#quick-start">Quick start</a><a href="#staff-start">New Staff guide</a><a href="#admin-start">Admin setup guide</a><a href="#accounts">Sign in &amp; accounts</a><a href="#register">Register</a><a href="#checkout">Checkout &amp; payments</a><a href="#receipts">Receipts</a><a href="#products">Products</a><a href="#sales">Sales history</a><a href="#inventory">Inventory</a><a href="#customers">Customers</a><a href="#procurement">Procurement</a><a href="#staff">Staff</a><a href="#reports">Reports</a><a href="#settings">Settings</a><a href="#troubleshooting">Troubleshooting</a><a href="#limits">Current limitations</a>
 </nav>
 <main>
 <div class="search-wrap"><label for="help-search" class="eyebrow">Search this guide</label><input id="help-search" class="search" type="search" placeholder="Try “print receipt”, “restock”, “Paystack” or “new staff”" autocomplete="off"></div>
@@ -75,21 +77,56 @@ details p{margin-bottom:2px}
 <ol class="steps"><li>Sign in with the correct account type: Administrator or Staff. Use the credentials issued for that account.</li><li>Open <strong>Register</strong> to make a sale. Use <strong>Dashboard</strong> to review catalogue and stock information.</li><li>Search for a product, choose its available colour and size, then add it to the bag.</li><li>Review the bag, select a customer when appropriate, check the total and take payment.</li><li>Record the sale only after payment has been received or Paystack confirms it. Print the receipt.</li></ol>
 <div class="note">The desktop application still needs internet access to reach the shared business database and image service. It is not an offline sales system.</div>
 </section>
+<section class="section" id="staff-start" data-help-section>
+<h2>2. Your first day as Staff</h2>
+<p>This path is for team members who use the till and help customers. Your account is created by an administrator. You do not need administrator access to complete ordinary sales.</p>
+<ol class="steps">
+<li><strong>Sign in:</strong> choose Staff and use the username and temporary password given to you. Never use another person's account.</li>
+<li><strong>Secure your account:</strong> if the first-login screen appears, re-enter the temporary password and create a different password with at least 12 characters. Confirm it and save.</li>
+<li><strong>Learn the register:</strong> find a product, choose the exact colour and size, check the displayed price, then add it to the bag.</li>
+<li><strong>Review before payment:</strong> confirm quantities, customer selection and total with the customer. Ask an administrator if the price or product details look wrong.</li>
+<li><strong>Take payment:</strong> receive Cash, confirm M-Pesa on the till/phone, or process Card on the card terminal before selecting that method and confirming the sale. Those choices only record the method.</li>
+<li><strong>Finish the sale:</strong> wait for the POS to confirm the sale, then print the customer receipt. Never repeat checkout until an administrator has checked an uncertain result.</li>
+<li><strong>Check your work:</strong> use Sales to review your own sales for today, and Customers to find a customer profile when needed.</li>
+<li><strong>End your shift:</strong> sign out when you leave the till. Do not leave your session open for another person.</li>
+</ol>
+<h3>What Staff can do</h3>
+<ul><li>Use Register and view current product and stock availability.</li><li>Search and view customer records. Ask an administrator to create or edit a customer profile.</li><li>Review your own sales from today and open receipt details.</li><li>Create and submit a procurement draft when your manager asks you to raise a stock request. You cannot approve the order or receive stock.</li></ul>
+<div class="note warning"><strong>Ask an Administrator:</strong> for new products, product or price changes, stock adjustments, supplier changes, order approval or receiving, staff account changes, business profile edits and reports. Do not borrow an administrator login.</div>
+</section>
+<section class="section" id="admin-start" data-help-section>
+<h2>3. Administrator: first-time setup checklist</h2>
+<p>Complete these checks before the team starts using the POS for live sales.</p>
+<ol class="steps">
+<li><strong>Secure the administrator account:</strong> sign in as Administrator. Complete the forced password change if prompted. Keep the administrator password private.</li>
+<li><strong>Set the Business Profile:</strong> confirm business name, currency, address, phone, KRA PIN and receipt footer. Upload the approved logo, then save the profile.</li>
+<li><strong>Prepare the catalogue structure:</strong> create the product categories and collections used by the boutique.</li>
+<li><strong>Add products and variants:</strong> create each product style, then add every sellable colour/size variant with a unique SKU and correct price. Upload clear product photos.</li>
+<li><strong>Verify opening stock:</strong> check the quantities for each variant and use Inventory adjustments with a note to correct opening counts. Stock is tracked by SKU, colour and size.</li>
+<li><strong>Set up suppliers:</strong> create supplier records before raising purchase drafts. Review draft quantities and unit costs, then approve submitted orders. Receive only the quantities physically delivered.</li>
+<li><strong>Create staff accounts:</strong> add each team member with a unique username and display name. Share any temporary password privately. The current screen creates Staff accounts; it does not support role assignment.</li>
+<li><strong>Check the till:</strong> confirm the Windows printer, paper size (58 mm, 80 mm or A4), logo and receipt details. Run printer checks without recording a misleading live sale.</li>
+<li><strong>Brief the team:</strong> show staff the Register, payment rules, receipt printing and their own Sales history. Explain who approves procurement and who may adjust stock.</li>
+</ol>
+<h3>Daily Administrator checks</h3>
+<ul><li>Review low-stock items and stock movement history.</li><li>Review submitted procurement drafts, approve/reject with a reason, and receive approved orders only after delivery.</li><li>Review sales, void requests and unusual transactions. A void is not a cash refund.</li><li>Review staff account status and reset passwords when required. Share temporary credentials privately.</li><li>Use Reports for sales, inventory and staff activity. Sales revenue is not profit.</li></ul>
+<div class="note">Product maintenance, stock adjustments, supplier administration, procurement approval/receiving, staff account management, reports and saving Business Profile changes are administrator tasks. The app enforces permissions through the backend.</div>
+</section>
 <section class="section" id="accounts" data-help-section>
-<h2>2. Sign in and accounts</h2>
+<h2>4. Sign in and accounts</h2>
 <h3>First sign-in</h3>
 <ol><li>Select the account type shown on the sign-in screen.</li><li>Enter the username and temporary password provided by the administrator.</li><li>If asked to change the password, enter the temporary password again and choose a new password of at least 12 characters. Do not reuse the username or temporary password.</li><li>Confirm the new password and save it. The register opens after the change succeeds.</li></ol>
 <h3>Everyday access</h3>
 <ul><li>Your name and role appear in the navigation area. Use <strong>Sign out</strong> when you finish using the till.</li><li>Administrators can manage business setup, products, stock controls, staff and reports.</li><li>Staff can use the register and access the areas permitted by their account. Management actions are restricted to administrators where indicated.</li><li>Never share passwords or temporary staff credentials in a group chat. Temporary passwords are displayed once when generated; share them privately.</li></ul>
 </section>
 <section class="section" id="register" data-help-section>
-<h2>3. Register: create a sale</h2>
+<h2>5. Register: create a sale</h2>
 <ol class="steps"><li>Open <strong>Register</strong>. The catalogue shows active products, their images, variants and prices.</li><li>Search by product name. Filter by category or collection to narrow the list. Choose <strong>All pieces</strong> or <strong>All collections</strong> to clear a filter.</li><li>On a product card, select an available colour and size. Unavailable combinations are disabled. The displayed price updates for the selected variant.</li><li>Press <strong>Add to bag</strong>. If a colour or size is missing, select it first. Repeat for other items.</li><li>Review the bag. Increase or decrease quantities, remove a line, and check the subtotal. The system will not let you exceed available stock.</li><li>Open checkout to review the sale. If the catalogue has changed since the bag was created, refresh stock and review the bag again.</li></ol>
 <p>Use the customer selector when the sale belongs to a saved customer. Leave it as <strong>Walk-in</strong> when a saved customer profile is not needed.</p>
 <div class="note">A product marked Sold out or Unavailable cannot be added. A low-stock message is a warning, not an instruction to oversell.</div>
 </section>
 <section class="section" id="checkout" data-help-section>
-<h2>4. Checkout, discounts and payment</h2>
+<h2>6. Checkout, discounts and payment</h2>
 <h3>Review the sale</h3>
 <ul><li>Check the customer, item descriptions, colours, sizes, quantities and total before confirming.</li><li>Discounts can be set as a percentage or a reduced unit price. A reason is required when applying a discount.</li></ul>
 <h3>Regular payment recording</h3>
@@ -104,48 +141,48 @@ details p{margin-bottom:2px}
 <ul><li>When a Paystack link is created, keep checkout open while payment is pending. The bag is locked to prevent a second sale.</li><li>Wait until the system confirms payment and records the sale. The bag clears after confirmation.</li><li>If the message says payment was received but needs review, do not collect payment again. Ask an administrator to check the payment reference.</li><li>If checkout says the sale could not be confirmed, do not immediately retry. Check Sales history or ask an administrator to verify whether the sale was recorded.</li></ul>
 </section>
 <section class="section" id="receipts" data-help-section>
-<h2>5. Receipts and printing</h2>
+<h2>7. Receipts and printing</h2>
 <ul><li>After a successful sale, a receipt appears in checkout confirmation. You can also open a sale from <strong>Sales</strong> and view its receipt details.</li><li>Choose <strong>Print customer copy</strong> for the customer. Use the shop copy when it is available and required.</li><li>Select <strong>Small receipt</strong> and the correct thermal width (58 mm or 80 mm), or choose <strong>A4</strong> for a full-page receipt.</li><li>The print format preference is saved in this browser. Confirm the selected printer and paper size in the Windows print dialog.</li><li>The business logo, address, phone, KRA PIN and receipt footer come from saved Business Profile settings. A digital receipt QR appears when a digital receipt link is available.</li></ul>
 <div class="note">If the receipt shows the default Urban by Mila wordmark instead of the uploaded business logo, ask an administrator to check the logo in Settings and save the Business Profile.</div>
 </section>
 <section class="section" id="products" data-help-section>
-<h2>6. Products and the catalogue <span class="pill">Administrator</span></h2>
+<h2>8. Products and the catalogue <span class="pill">Administrator</span></h2>
 <ol class="steps"><li>Open <strong>Products</strong> and create a product style with a name, category, optional description and tax classification.</li><li>Add each sellable variant: colour, size, SKU and price. Use suggested values or add a new value when needed.</li><li>Upload product photographs from the product detail area.</li><li>Use collections to group styles for the Register filters.</li><li>Update product details, variant prices or active status when necessary.</li></ol>
 <h3>Before deleting a product</h3>
 <ul><li>Use <strong>Find Duplicate Products</strong> before creating a product that may already exist, including inactive products.</li><li><strong>Hide from selling (keep history)</strong> removes the product from active selling while retaining its recorded business history.</li><li><strong>Delete without retaining history</strong> is permanent and only available when the backend dependency checks allow it. Read the preview, set stock to zero first if required, type the exact product name and provide a reason.</li></ul>
 <div class="note warning">Permanent deletion can remove eligible history. If unsure, do not purge; use the keep-history option and ask the administrator.</div>
 </section>
 <section class="section" id="sales" data-help-section>
-<h2>7. Sales history and voiding</h2>
+<h2>9. Sales history and voiding</h2>
 <ol><li>Open <strong>Sales</strong>. Search by receipt number or customer, and filter by date or payment method. Administrators can also filter by cashier.</li><li>Staff access is limited to their own sales for today. Administrators can review the wider sales history.</li><li>Choose <strong>Details</strong> to inspect the recorded receipt and items. Use the receipt controls to print a copy.</li><li>An administrator may void an eligible completed sale by opening its details, choosing <strong>Void sale</strong>, entering a reason and confirming.</li></ol>
 <div class="note warning"><strong>Void is not a refund.</strong> Voiding reverses the sale and restores stock, but it does not issue or record a cash refund. The current Sales screen does not expose a return/refund workflow. Follow the boutique's approved back-office process and ask an administrator to verify the records.</div>
 </section>
 <section class="section" id="inventory" data-help-section>
-<h2>8. Inventory and stock adjustments</h2>
+<h2>10. Inventory and stock adjustments</h2>
 <ul><li>The Stock Overview table lists quantities by product variant (colour and size), SKU, reorder alert and stock status.</li><li>The low-stock section shows variants at or below the configured alert level. Refresh Inventory after receiving stock or making a change.</li><li>Administrators can record a stock adjustment by choosing the exact variant, entering the quantity to add and writing a note. Each adjustment is recorded in stock movement history.</li><li>Use Procurement to receive an approved purchase order. Do not record the same delivered stock again as a manual restock.</li><li>Staff can review current catalogue quantities but cannot use the administrator stock-adjustment tools.</li></ul>
 <div class="note">Stock is tracked per variant, not only at product level. Check the SKU, colour and size before adjusting a quantity.</div>
 </section>
 <section class="section" id="customers" data-help-section>
-<h2>9. Customers</h2>
+<h2>11. Customers</h2>
 <ul><li>Search the customer directory by name or phone number, then open <strong>Details</strong> to review the profile.</li><li>Administrators can create a customer, update a name or phone number, and review purchase history.</li><li>Staff can search and view customer details, then select a customer during checkout.</li><li>Check the phone number carefully before saving. Search for an existing profile before creating a new one.</li></ul>
 </section>
 <section class="section" id="procurement" data-help-section>
-<h2>10. Procurement and suppliers</h2>
+<h2>12. Procurement and suppliers</h2>
 <ol class="steps"><li>Administrators add a supplier with its name and optional contact details.</li><li>Create a purchase draft by choosing a supplier, product variant, quantity and unit cost.</li><li>Open the draft to review the reference, quantities and total. Draft lines can be adjusted while the order remains editable.</li><li>Submit the draft for review. An administrator can approve or reject a submitted order; rejection and cancellation require a reason.</li><li>After approval, an administrator uses <strong>Receive outstanding</strong> when goods physically arrive. Check quantities before confirming.</li><li>Review order history and receipt records to see who acted and what was received.</li></ol>
 <div class="note">The current create-draft form creates one variant line per order. Create separate drafts for separate variants. Staff can create and submit drafts; supplier administration, approval, cancellation and receiving are administrator-controlled.</div>
 </section>
 <section class="section" id="staff" data-help-section>
-<h2>11. Staff accounts <span class="pill">Administrator</span></h2>
+<h2>13. Staff accounts <span class="pill">Administrator</span></h2>
 <ul><li>Create an account with a unique username and display name. Provide an initial password or use the temporary-password flow.</li><li>When a temporary password is generated, it is displayed once. Share it privately with the staff member so they can sign in and change it.</li><li>Update a staff member's display name, suspend an account that should not sign in, or activate it again when access is restored.</li><li>Use Reset password when a staff member cannot sign in. Share the newly generated temporary password privately.</li><li>Check the last-login information when reviewing account activity.</li></ul>
 <div class="note">The current Staff screen does not support role assignment. New accounts receive the Staff role provided by the service; administrator role changes must be handled through the approved back-office process.</div>
 </section>
 <section class="section" id="reports" data-help-section>
-<h2>12. Reports <span class="pill">Administrator</span></h2>
+<h2>14. Reports <span class="pill">Administrator</span></h2>
 <ul><li>Choose a From and To date, then select <strong>Apply period</strong>. Use <strong>Reset</strong> to return to the default reporting period.</li><li>Sales Overview shows transactions, gross sales, refunds and net sales.</li><li>Sales by Period breaks activity down by day. Best-selling Variants ranks items using recorded sales data.</li><li>Inventory Health summarises units on hand, low-stock and out-of-stock items. Staff Activity groups sales activity by staff member.</li><li>Use Refresh reports if values need to be reloaded.</li></ul>
 <div class="note warning"><strong>Do not treat sales as profit.</strong> The current report displays why profit is unavailable. Product cost data is not yet sufficient for a reliable profit calculation.</div>
 </section>
 <section class="section" id="settings" data-help-section>
-<h2>13. Settings and appearance</h2>
+<h2>15. Settings and appearance</h2>
 <h3>Business Profile <span class="pill">Administrator changes</span></h3>
 <ul><li>Maintain the business name, uploaded logo, primary and accent colours, currency, business address, phone, KRA PIN and receipt footer.</li><li>Upload the receipt logo, then save Business Settings. The saved logo and profile details are used on printed receipts.</li><li>Keep the currency correct before creating sales. Changing a display setting does not rewrite old transactions.</li></ul>
 <h3>Appearance</h3>
@@ -153,7 +190,7 @@ details p{margin-bottom:2px}
 <div class="note">Staff can view the business profile, but only administrators can save business profile changes. Appearance preferences are local to the current browser/user profile.</div>
 </section>
 <section class="section" id="troubleshooting" data-help-section>
-<h2>14. Troubleshooting</h2>
+<h2>16. Troubleshooting</h2>
 <details><summary>Products or stock are not loading</summary><p>Check the computer's internet access, then use Refresh stock or Refresh catalogue. If the error continues, close and reopen the desktop POS and contact an administrator.</p></details>
 <details><summary>A product cannot be added to the bag</summary><p>Choose an available colour and size. If the variant is sold out or unavailable, it cannot be sold. Refresh stock and check that the correct variant is active.</p></details>
 <details><summary>Checkout says the sale could not be confirmed</summary><p>Do not click Confirm repeatedly. Search Sales history using the time, customer or receipt if available. Ask an administrator to verify the transaction before starting another checkout.</p></details>
@@ -164,7 +201,7 @@ details p{margin-bottom:2px}
 <details><summary>The desktop app will not connect</summary><p>The desktop still needs internet access to connect to the shared business database and image service. Check the connection, reopen the app, and contact the administrator if startup still fails.</p></details>
 </section>
 <section class="section" id="limits" data-help-section>
-<h2>15. Current limitations to know</h2>
+<h2>17. Current limitations to know</h2>
 <ul><li><strong>Returns/refunds:</strong> there is no return/refund action in the current Sales screen. Void is not a refund.</li><li><strong>Procurement:</strong> the create-draft form supports one variant line per order.</li><li><strong>Staff roles:</strong> roles cannot be assigned or changed from the Staff screen.</li><li><strong>Profit:</strong> reports do not calculate profit until product cost data is captured consistently.</li><li><strong>Offline use:</strong> the desktop interface runs locally, but saving and loading business data still needs internet access.</li></ul>
 <p>When a feature is not shown on the screen, do not assume it has happened in the background. Ask the administrator to confirm the supported process.</p>
 </section>
