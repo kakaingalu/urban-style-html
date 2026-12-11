@@ -44,18 +44,36 @@ jobs:
       - name: Read app version
         id: version
         shell: bash
-        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check whether this version is already released
         id: check
         shell: bash
         run: |
-          if gh release view "v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+          TAG="${{ steps.version.outputs.tag }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "v${{ steps.version.outputs.version }} is already released. Bump the version in desktop/package.json to publish a new one."
-          else
+          elif gh release view "$TAG" 2>&1 | grep -qi "not found"; then
             echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not check release status for $TAG" >&2
+            exit 1
           fi
+
+      - name: Fail on push if version was not bumped
+        if: steps.check.outputs.exists == 'true' && github.event_name == 'push'
+        shell: bash
+        run: |
+          echo "::error::${{ steps.version.outputs.tag }} is already released. Bump \"version\" in desktop/package.json before pushing."
+          exit 1
+
+      - name: Summary for skipped manual run
+        if: steps.check.outputs.exists == 'true' && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: echo "Skipped: release ${{ steps.version.outputs.tag }} already exists." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build and publish Windows installer
         if: steps.check.outputs.exists == 'false'
