@@ -1,0 +1,46 @@
+# Builds the Windows installer for the desktop app in the desktop/ folder.
+# Runs on GitHub's servers when desktop/ changes on main. Download the .exe from the run's Artifacts.
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      # No code-signing certificate yet, so skip the signing step.
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: urban-style-pos-windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30

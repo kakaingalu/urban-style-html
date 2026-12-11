@@ -1,0 +1,8 @@
+{
+  "apiUrl": "https://YOUR-API.onrender.com",
+  "appUrl": "https://YOUR-POS-WEB-APP-URL",
+  "healthPath": "/health",
+  "checkIntervalMs": 3000,
+  "slowAfterMs": 20000,
+  "giveUpAfterMs": 90000
+}

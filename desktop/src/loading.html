@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Urban Style POS</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #17130F; color: #F4EEE5;
+    font-family: Georgia, 'Bodoni Moda', serif;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .wrap { max-width: 420px; padding: 24px; }
+  h1 { font-weight: 500; letter-spacing: 0.12em; font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #B8A88F; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 36px; }
+  .spinner {
+    width: 44px; height: 44px; margin: 0 auto 24px;
+    border: 3px solid rgba(201,169,110,0.2); border-top-color: #C9A96E;
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status { font-size: 16px; min-height: 24px; }
+  #detail { color: #B8A88F; font-size: 14px; margin-top: 10px; min-height: 40px; line-height: 1.5; }
+  .actions { margin-top: 20px; display: none; gap: 10px; justify-content: center; }
+  .actions.show { display: flex; }
+  button {
+    font: inherit; font-size: 14px; padding: 10px 18px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #C9A96E; background: transparent; color: #F4EEE5;
+  }
+  button.primary { background: #C9A96E; color: #17130F; }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>URBAN BY MILA</h1>
+  <div class="sub">Point of Sale</div>
+  <div class="spinner" id="spinner" role="progressbar" aria-label="Connecting"></div>
+  <div id="status">Connecting to the server…</div>
+  <div id="detail">This can take up to a minute the first time after a quiet period. Please wait.</div>
+  <div class="actions" id="actions">
+    <button class="primary" id="retry">Try again</button>
+    <button id="quit">Close</button>
+  </div>
+</div>
+<script src="loading.js"></script>
+</body>
+</html>

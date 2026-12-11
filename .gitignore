@@ -1,0 +1,4 @@
+
+# Desktop app build output
+desktop/dist/
+desktop/node_modules/
