@@ -38,6 +38,11 @@ function createWindow() {
   });
 
   win.once('ready-to-show', () => win.show());
+  win.webContents.on('did-finish-load', () => {
+    if (!localServer || !win || !win.webContents.getURL().startsWith(localServer.url)) return;
+    const loader = "(() => { if (document.getElementById('urban-pos-help-loader')) return; const script = document.createElement('script'); script.id = 'urban-pos-help-loader'; script.src = '/help-center.js'; script.async = true; document.head.appendChild(script); })();";
+    win.webContents.executeJavaScript(loader).catch((error) => console.error('Could not load POS help centre:', error.message));
+  });
   win.on('closed', () => { win = null; });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url) || /^mailto:/i.test(url)) shell.openExternal(url);
