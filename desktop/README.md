@@ -25,3 +25,15 @@ Timings can be changed in `config.json`.
 ## Notes
 - The installer is not code-signed, so Windows SmartScreen may warn on first install ("More info" > "Run anyway").
 - The POS web app is loaded as a normal website, so the API's CORS settings already allow it. No CORS change is needed for the desktop app.
+
+## Updates
+The installed app checks this repo's GitHub Releases on launch and every 4 hours. A new version downloads in the background and installs the next time the app is closed, so it never interrupts a sale.
+
+To ship an update:
+1. Bump `version` in `desktop/package.json` (for example, 1.0.1 to 1.0.2).
+2. Commit and push to `main`.
+3. GitHub Actions builds the installer and publishes it as a release tagged `vX.Y.Z`.
+
+If the version is not bumped, the workflow skips the release. This is intentional, so the same version is never published twice.
+
+Updates only cover the desktop shell. The POS itself loads from the web, so changes to the HTML site reach the app on its next launch without a new release.

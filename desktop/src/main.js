@@ -1,10 +1,15 @@
 // Main process: shows a loading screen, waits for the POS API to wake up,
-// then opens the POS web app in the main window.
+// then opens the POS web app in the main window. Also checks GitHub Releases
+// for a newer version of this desktop shell and installs it on the next close.
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
+
+// How often to look for a new release while the app stays open.
+const UPDATE_CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
 
 let win = null;
 let cancelled = false;
@@ -77,8 +82,27 @@ async function waitForServer() {
   return false;
 }
 
+// Auto-update: only runs in the installed app, so "npm start" on a dev machine skips it.
+// A new version downloads in the background. It is installed when the cashier closes
+// the app (not mid-sale). Errors are logged and never block the POS from opening.
+function setupAutoUpdates() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('update-available', (info) => console.log(`Update ${info.version} found, downloading.`));
+  autoUpdater.on('update-downloaded', (info) => console.log(`Update ${info.version} ready. It installs when the app closes.`));
+  autoUpdater.on('error', (err) => console.error('Update check failed:', err && err.message ? err.message : err));
+
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  check();
+  setInterval(check, UPDATE_CHECK_EVERY_MS);
+}
+
 async function startUp() {
   createWindow();
+  setupAutoUpdates();
   const ready = await waitForServer();
   if (ready && !cancelled) {
     send('startup:ready', {});

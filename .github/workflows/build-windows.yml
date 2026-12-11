@@ -1,6 +1,10 @@
-# Builds the Windows installer for the desktop app in the desktop/ folder.
-# Runs on GitHub's servers when desktop/ changes on main. Download the .exe from the run's Artifacts.
-name: Build Windows app
+# Builds the Windows installer for the desktop app and publishes it as a GitHub Release.
+#
+# Runs when desktop/ changes on main. A release is only created when the version in
+# desktop/package.json is new (no release with that tag exists yet). To ship an update,
+# bump "version" in desktop/package.json, then push. Installed copies of the app check
+# this repo's releases and install the new version automatically.
+name: Build and release Windows app
 
 on:
   push:
@@ -11,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -22,6 +26,9 @@ jobs:
     env:
       # No code-signing certificate yet, so skip the signing step.
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      # Lets the gh CLI and electron-builder create the release.
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -34,10 +41,28 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Windows installer
-        run: npx electron-builder --win nsis --publish never
+      - name: Read app version
+        id: version
+        shell: bash
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
 
-      - name: Upload installer
+      - name: Check whether this version is already released
+        id: check
+        shell: bash
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v${{ steps.version.outputs.version }} is already released. Bump the version in desktop/package.json to publish a new one."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and publish Windows installer
+        if: steps.check.outputs.exists == 'false'
+        run: npx electron-builder --win nsis --publish always
+
+      - name: Upload installer as a workflow artifact
+        if: steps.check.outputs.exists == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: urban-style-pos-windows
