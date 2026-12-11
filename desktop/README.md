@@ -8,14 +8,15 @@ The desktop app is local-first: Electron serves the bundled POS interface from t
 - `src/`: Electron window, local static host, same-origin API bridge, startup screen and auto-updater.
 - `backend-src/`: private `boutique-pos-api` Git submodule, pinned to a backend commit.
 - `backend-entry.py`: PyInstaller entry point used to bundle FastAPI into the Windows installer.
+- `build-icon.py`: creates a multi-size Windows `.ico` from the receipt branding's hanger emblem before launch and packaging.
 
 ## First run
 
 1. Clone this repository and initialise the private backend submodule:
    `git submodule update --init --recursive`
 2. Install Node.js 20+ and Python 3.11+ for development.
-3. In `desktop/backend-src`, install backend dependencies with `python -m pip install -r requirements.txt`.
-4. Run `npm ci`, then `npm start` from this directory.
+3. In `desktop/backend-src`, install backend dependencies with `python -m pip install -r requirements.txt pillow`.
+4. Run `npm install --no-audit --no-fund`, then `npm start` from this directory.
 5. On first launch, the app creates a private `.env` template under Electron's user-data folder and opens the setup screen. Use the button there to open the folder.
 6. Edit `.env` with the Neon pooled `postgresql+psycopg://` URL and the three Cloudinary credentials. Do not use the SQLite example or a Render URL. Keep `AUTH_COOKIE_ENABLED=true`, `AUTH_COOKIE_SECURE=true`, and `AUTO_CREATE_TABLES=false`.
 
@@ -25,7 +26,7 @@ The local API tests the Neon connection with a read-only `SELECT 1` before openi
 
 From `desktop/`:
 ```bash
-npm ci
+npm install --no-audit --no-fund
 npm start
 ```
 
@@ -35,12 +36,12 @@ The private backend submodule must be initialised, and Python dependencies must 
 
 From a Windows development environment with Python 3.11+:
 ```powershell
-npm ci
-python -m pip install -r backend-src/requirements.txt pyinstaller
+npm install --no-audit --no-fund
+python -m pip install -r backend-src/requirements.txt pyinstaller pillow
 npm run dist
 ```
 
-The backend is bundled with PyInstaller; the installed application does not require Python. The installer is created under `desktop/dist/`.
+The Windows icon is generated in six standard sizes from the existing gold hanger mark used in the receipt branding. The backend is bundled with PyInstaller; the installed application does not require Python. The installer is created under `desktop/dist/`.
 
 ## GitHub Actions
 
