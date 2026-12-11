@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban Style POS · Setup</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body { background: #17130F; color: #F4EEE5; font-family: Georgia, 'Bodoni Moda', serif; display: grid; place-items: center; padding: 24px; }
+  main { width: min(680px, 100%); }
+  h1 { font-weight: 500; letter-spacing: .1em; font-size: 23px; margin: 0 0 8px; }
+  .sub { color: #C9A96E; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  p, li { color: #D1C4B0; font: 14px/1.65 Arial, sans-serif; }
+  .panel { background: #211C17; border: 1px solid #51412D; border-radius: 12px; padding: 22px; margin-top: 24px; }
+  code { color: #E9C98A; overflow-wrap: anywhere; }
+  .issues { white-space: pre-line; color: #E9C98A; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  button { min-height: 44px; padding: 10px 16px; border-radius: 6px; cursor: pointer; border: 1px solid #C9A96E; background: transparent; color: #F4EEE5; font-size: 14px; }
+  button.primary { background: #C9A96E; color: #17130F; }
+</style>
+</head>
+<body>
+<main>
+  <h1>URBAN BY MILA</h1>
+  <div class="sub">Desktop setup required</div>
+  <section class="panel">
+    <p>The desktop app runs its own local FastAPI service. Before it can connect to your shared Neon database and Cloudinary account, complete the private configuration file below.</p>
+    <p><strong>Configuration file:</strong><br><code id="configPath">Loading path…</code></p>
+    <p><strong>Items to complete:</strong></p>
+    <p class="issues" id="issues">Checking configuration…</p>
+    <ol>
+      <li>Open the configuration folder.</li>
+      <li>Edit <code>.env</code> and add the Neon pooled database URL and Cloudinary credentials.</li>
+      <li>Keep <code>AUTH_COOKIE_ENABLED=true</code> and <code>AUTO_CREATE_TABLES=false</code>.</li>
+      <li>Save the file, then return here and choose Try again.</li>
+    </ol>
+    <p>These credentials stay in this Windows user's application-data folder. Do not put them in GitHub or the frontend.</p>
+    <div class="actions">
+      <button class="primary" id="openFolder">Open configuration folder</button>
+      <button id="retry">Try again</button>
+      <button id="quit">Close</button>
+    </div>
+  </section>
+</main>
+<script src="setup.js"></script>
+</body>
+</html>

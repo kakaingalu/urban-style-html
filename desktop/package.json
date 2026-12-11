@@ -6,7 +6,8 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis"
+    "build:backend": "python -m PyInstaller --noconfirm --clean --onedir --name UrbanPOSAPI --paths backend-src --collect-submodules app --collect-all uvicorn --collect-all fastapi --collect-all starlette --collect-all sqlalchemy --collect-all pydantic --collect-all pydantic_settings --collect-all argon2 --collect-all psycopg --collect-all psycopg_binary --collect-all openpyxl --collect-all multipart --distpath backend-build --workpath backend-pyinstaller-work backend-entry.py",
+    "dist": "npm run build:backend && electron-builder --win nsis"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -18,7 +19,21 @@
   "build": {
     "appId": "com.urbanbymila.pos",
     "productName": "Urban Style POS",
-    "files": ["src/**/*", "config.json", "package.json"],
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      ".env.example",
+      "config.json",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-build/UrbanPOSAPI",
+        "to": "backend/UrbanPOSAPI",
+        "filter": ["**/*"]
+      }
+    ],
     "win": { "target": "nsis" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
     "publish": [
