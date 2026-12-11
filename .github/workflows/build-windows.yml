@@ -73,7 +73,8 @@ jobs:
       - name: Summary for skipped manual run
         if: steps.check.outputs.exists == 'true' && github.event_name == 'workflow_dispatch'
         shell: bash
-        run: echo "Skipped: release ${{ steps.version.outputs.tag }} already exists." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Skipped: release ${{ steps.version.outputs.tag }} already exists." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build and publish Windows installer
         if: steps.check.outputs.exists == 'false'
