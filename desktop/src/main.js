@@ -6,6 +6,7 @@ const { freePort, prepareConfig, startBackend, waitForBackend } = require('./bac
 const { startLocalServer } = require('./local-server');
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
+const APP_ICON_PATH = path.join(__dirname, '..', 'assets', 'urban-by-mila.ico');
 const UPDATE_CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
 
 let win = null;
@@ -27,6 +28,7 @@ function createWindow() {
     title: 'Urban Style POS',
     backgroundColor: '#17130F',
     show: false,
+    ...(process.platform === 'win32' && fs.existsSync(APP_ICON_PATH) ? { icon: APP_ICON_PATH } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
