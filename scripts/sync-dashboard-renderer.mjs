@@ -16,13 +16,13 @@ async function collectFiles(directory, prefix = "") {
 
   for (const entry of entries) {
     const relative = prefix ? path.posix.join(prefix, entry.name) : entry.name;
-    const absolute = path.join(directory, ...relative.split("/"));
+    const absolute = path.join(directory, entry.name);
 
     if (entry.isSymbolicLink()) {
       throw new Error("Symbolic links are not allowed in the export: " + relative);
     }
     if (entry.isDirectory()) {
-      files.push(...await collectFiles(directory, relative));
+      files.push(...await collectFiles(absolute, relative));
     } else if (entry.isFile()) {
       files.push(relative);
     } else {
