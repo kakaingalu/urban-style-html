@@ -1,9 +1,9 @@
-name: Sync desktop renderer from merged web export
+name: Sync desktop renderer from tested web export
 
 on:
   push:
     branches:
-      - feature/dashboard-improvements-desktop-sync
+      - feature/sync-sales-to-desktop
     paths:
       - ".github/workflows/sync-dashboard-renderer.yml"
       - "scripts/sync-dashboard-renderer.mjs"
@@ -18,40 +18,56 @@ jobs:
       - name: Check out desktop application
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: \${{ github.ref_name }}
           persist-credentials: true
 
-      - name: Download the tested export from the private source repository
+      - name: Download the latest successful main-branch web export
         env:
-          GH_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+          GH_TOKEN: \${{ secrets.SOURCE_REPO_READ_TOKEN }}
         shell: bash
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Add SOURCE_REPO_READ_TOKEN to this repository. It needs Actions: read access to kakaingalu/urban-style-by-mila-html."
+            echo "::error::SOURCE_REPO_READ_TOKEN is missing. It needs read access to Actions artifacts in kakaingalu/urban-style-by-mila-html."
             exit 1
           fi
+
           API_HEADERS=(-H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
-          for CHECK_URL in \
-            "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html" \
-            "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html/actions/artifacts/16577835121"; do
-            CODE=$(curl --silent --show-error "${API_HEADERS[@]}" --output "$RUNNER_TEMP/check.json" --write-out "%{http_code}" "$CHECK_URL")
-            echo "Access check: $CHECK_URL -> HTTP $CODE"
-            cat "$RUNNER_TEMP/check.json"
-            echo
-            if [ "$CODE" != "200" ]; then
-              echo "::error::SOURCE_REPO_READ_TOKEN cannot access the source repository or its Actions artifact. Check the token's selected repository and Actions: Read-only permission."
-              exit 1
-            fi
-          done
-          curl --fail --location --retry 2 "${API_HEADERS[@]}" \
-            "https://api.github.com/repos/kakaingalu/urban-style-by-mila-html/actions/artifacts/16577835121/zip" \
+          SOURCE_REPO="kakaingalu/urban-style-by-mila-html"
+
+          curl --fail --silent --show-error --retry 2 "\${API_HEADERS[@]}" \
+            "https://api.github.com/repos/$SOURCE_REPO/actions/workflows/dashboard-export.yml/runs?branch=main&status=success&per_page=1" \
+            --output "$RUNNER_TEMP/source-runs.json"
+
+          RUN_ID=$(jq -r '.workflow_runs[0].id // empty' "$RUNNER_TEMP/source-runs.json")
+          SOURCE_SHA=$(jq -r '.workflow_runs[0].head_sha // empty' "$RUNNER_TEMP/source-runs.json")
+          if [ -z "$RUN_ID" ] || [ -z "$SOURCE_SHA" ]; then
+            echo "::error::No successful main-branch web export run was found."
+            cat "$RUNNER_TEMP/source-runs.json"
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --retry 2 "\${API_HEADERS[@]}" \
+            "https://api.github.com/repos/$SOURCE_REPO/actions/runs/$RUN_ID/artifacts?name=urban-style-dashboard-static&per_page=100" \
+            --output "$RUNNER_TEMP/source-artifacts.json"
+
+          ARTIFACT_ID=$(jq -r '.artifacts[] | select(.name == "urban-style-dashboard-static" and .expired == false) | .id' "$RUNNER_TEMP/source-artifacts.json" | head -n 1)
+          if [ -z "$ARTIFACT_ID" ]; then
+            echo "::error::The successful web export run has no available urban-style-dashboard-static artifact."
+            cat "$RUNNER_TEMP/source-artifacts.json"
+            exit 1
+          fi
+
+          echo "Using web export run $RUN_ID at source commit $SOURCE_SHA (artifact $ARTIFACT_ID)."
+          curl --fail --location --retry 2 "\${API_HEADERS[@]}" \
+            "https://api.github.com/repos/$SOURCE_REPO/actions/artifacts/$ARTIFACT_ID/zip" \
             --output "$RUNNER_TEMP/source-export.zip"
+
           mkdir -p "$RUNNER_TEMP/source-export"
           unzip -q "$RUNNER_TEMP/source-export.zip" -d "$RUNNER_TEMP/source-export"
 
       - name: Validate and sync the static export
         env:
-          SOURCE_EXPORT_DIR: ${{ runner.temp }}/source-export
+          SOURCE_EXPORT_DIR: \${{ runner.temp }}/source-export
         run: node scripts/sync-dashboard-renderer.mjs
 
       - name: Commit renderer changes to this feature branch
@@ -61,8 +77,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add desktop/renderer
           if git diff --cached --quiet; then
-            echo "Renderer already matches the merged web export."
+            echo "Renderer already matches the latest successful web export."
             exit 0
           fi
-          git commit -m "Sync merged dashboard improvements into desktop renderer"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git commit -m "Sync latest tested web Sales updates into desktop renderer"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
