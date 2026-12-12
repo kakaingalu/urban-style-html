@@ -18,12 +18,12 @@ jobs:
       - name: Check out desktop application
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           persist-credentials: true
 
       - name: Download the latest successful main-branch web export
         env:
-          GH_TOKEN: \${{ secrets.SOURCE_REPO_READ_TOKEN }}
+          GH_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
         shell: bash
         run: |
           if [ -z "$GH_TOKEN" ]; then
@@ -34,7 +34,7 @@ jobs:
           API_HEADERS=(-H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
           SOURCE_REPO="kakaingalu/urban-style-by-mila-html"
 
-          curl --fail --silent --show-error --retry 2 "\${API_HEADERS[@]}" \
+          curl --fail --silent --show-error --retry 2 "${API_HEADERS[@]}" \
             "https://api.github.com/repos/$SOURCE_REPO/actions/workflows/dashboard-export.yml/runs?branch=main&status=success&per_page=1" \
             --output "$RUNNER_TEMP/source-runs.json"
 
@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
 
-          curl --fail --silent --show-error --retry 2 "\${API_HEADERS[@]}" \
+          curl --fail --silent --show-error --retry 2 "${API_HEADERS[@]}" \
             "https://api.github.com/repos/$SOURCE_REPO/actions/runs/$RUN_ID/artifacts?name=urban-style-dashboard-static&per_page=100" \
             --output "$RUNNER_TEMP/source-artifacts.json"
 
@@ -58,7 +58,7 @@ jobs:
           fi
 
           echo "Using web export run $RUN_ID at source commit $SOURCE_SHA (artifact $ARTIFACT_ID)."
-          curl --fail --location --retry 2 "\${API_HEADERS[@]}" \
+          curl --fail --location --retry 2 "${API_HEADERS[@]}" \
             "https://api.github.com/repos/$SOURCE_REPO/actions/artifacts/$ARTIFACT_ID/zip" \
             --output "$RUNNER_TEMP/source-export.zip"
 
@@ -67,7 +67,7 @@ jobs:
 
       - name: Validate and sync the static export
         env:
-          SOURCE_EXPORT_DIR: \${{ runner.temp }}/source-export
+          SOURCE_EXPORT_DIR: ${{ runner.temp }}/source-export
         run: node scripts/sync-dashboard-renderer.mjs
 
       - name: Commit renderer changes to this feature branch
@@ -81,4 +81,4 @@ jobs:
             exit 0
           fi
           git commit -m "Sync latest tested web Sales updates into desktop renderer"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
