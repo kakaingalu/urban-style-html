@@ -131,6 +131,63 @@ async function connectAndOpen() {
   }
 }
 
+ipcMain.handle('print:document', async (event, request = {}) => {
+  if (!win || win.isDestroyed() || event.sender !== win.webContents) {
+    return { success: false, failureReason: 'Printing is unavailable in this window.' };
+  }
+
+  let pageSize;
+  if (request.format === 'a4') {
+    pageSize = 'A4';
+  } else if (request.format === 'receipt') {
+    const width = request.widthMicrons === 58000 || request.widthMicrons === 80000
+      ? request.widthMicrons
+      : null;
+    const requestedHeight = Number(request.heightMicrons);
+    if (!width) {
+      return { success: false, failureReason: 'Unsupported receipt paper width.' };
+    }
+    const height = Number.isFinite(requestedHeight)
+      ? Math.min(1500000, Math.max(80000, Math.round(requestedHeight)))
+      : 180000;
+    pageSize = { width, height };
+  } else {
+    return { success: false, failureReason: 'Unsupported print format.' };
+  }
+
+  const printWindow = win;
+  const previousWindowTitle = printWindow.getTitle();
+  const documentTitle = event.sender.getTitle();
+  if (documentTitle) printWindow.setTitle(documentTitle);
+
+  const restoreWindowTitle = () => {
+    if (!printWindow.isDestroyed()) printWindow.setTitle(previousWindowTitle);
+  };
+
+  return new Promise((resolve) => {
+    try {
+      event.sender.print({
+        silent: false,
+        printBackground: true,
+        landscape: false,
+        pageSize,
+      }, (success, failureReason) => {
+        restoreWindowTitle();
+        resolve({
+          success,
+          ...(success ? {} : { failureReason: failureReason || 'The print job failed or was cancelled.' }),
+        });
+      });
+    } catch (error) {
+      restoreWindowTitle();
+      resolve({
+        success: false,
+        failureReason: error && error.message ? error.message : 'The print job could not be started.',
+      });
+    }
+  });
+});
+
 ipcMain.on('startup:retry', () => connectAndOpen());
 ipcMain.on('startup:quit', () => app.quit());
 ipcMain.handle('setup:open-folder', () => shell.openPath(app.getPath('userData')));

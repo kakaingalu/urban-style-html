@@ -6,6 +6,7 @@ on:
       - main
       - feature/local-first-electron
       - feature/sync-sales-to-desktop
+      - fix/desktop-receipt-printing
     paths:
       - "desktop/**"
       - ".gitmodules"
@@ -90,11 +91,11 @@ jobs:
         run: npx electron-builder --win nsis --publish always
 
       - name: Build test installer from feature branch
-        if: github.ref == 'refs/heads/feature/local-first-electron' || github.ref == 'refs/heads/feature/sync-sales-to-desktop'
+        if: github.ref == 'refs/heads/feature/local-first-electron' || github.ref == 'refs/heads/feature/sync-sales-to-desktop' || github.ref == 'refs/heads/fix/desktop-receipt-printing'
         run: npx electron-builder --win nsis
 
       - name: Upload Windows installer artifact
-        if: github.ref == 'refs/heads/feature/local-first-electron' || github.ref == 'refs/heads/feature/sync-sales-to-desktop' || steps.check.outputs.exists == 'false'
+        if: github.ref == 'refs/heads/feature/local-first-electron' || github.ref == 'refs/heads/feature/sync-sales-to-desktop' || github.ref == 'refs/heads/fix/desktop-receipt-printing' || steps.check.outputs.exists == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: urban-style-pos-windows

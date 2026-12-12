@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - feature/sync-sales-to-desktop
+      - fix/desktop-receipt-printing
     paths:
       - ".github/workflows/sync-dashboard-renderer.yml"
       - "scripts/sync-dashboard-renderer.mjs"
+      - "desktop/src/main.js"
+      - "desktop/src/preload.js"
+      - "desktop/package.json"
 
 permissions:
   contents: write
