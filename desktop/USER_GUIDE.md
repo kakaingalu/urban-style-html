@@ -89,12 +89,16 @@ If the checkout result is uncertain, do not immediately retry. Check Sales histo
 - Permanent deletion is irreversible and subject to a dependency preview. Read blockers, set stock to zero where required, type the exact product name and enter a reason. If unsure, keep the history instead.
 
 ## Sales history
-- Search by receipt number or customer. Apply date and payment-method filters. Administrators can also filter by cashier.
-- Staff can view their own sales for today; administrators have wider access.
-- Open **Details** to review the receipt and recorded items.
-- An administrator can void an eligible completed sale by entering a reason.
+- Search by receipt number, customer name, phone, product description or item code. Filter by sale status and payment method. Administrators can also filter by date range and cashier.
+- Staff can view only their own sales for today. Administrators have wider access.
+- Administrators can export the active results to CSV or prepare an A4 sales report and use the Windows print dialog to print or save it as PDF.
+- Open **Details** to review the original receipt, item details and any product image captured at checkout. Older sales may not have an image snapshot.
+- Record a return by choosing its reason, quantities and each item's condition. Sellable items are returned to stock; damaged items are not.
+- Record a refund amount and method against a return. This records what was refunded but does not transfer money to the customer.
+- Administrators can confirm an externally processed refund using its payment reference and review the sale audit history.
+- An administrator can void an eligible completed sale by entering a reason. A sale with returns or refunds cannot be voided.
 
-**Void is not a refund.** Voiding reverses the sale and restores stock, but it does not issue or record a cash refund. The current Sales screen does not expose a return/refund workflow. Follow the boutique's approved back-office process and ask an administrator to verify the records.
+**Keep these actions distinct.** A return records items coming back. A refund record documents money handled outside the POS; it does not send money. Voiding reverses the sale and restores stock, but it does not issue or record a cash refund.
 
 ## Inventory
 - Stock is tracked by sellable variant (colour and size).
@@ -151,7 +155,7 @@ Staff can view business profile settings but cannot save profile changes.
 - **Desktop cannot connect:** the app needs internet access to reach the shared database and image service. Check the network and contact the administrator if startup still fails.
 
 ## Current limitations
-- The Sales screen does not expose return/refund actions. Void is not a substitute for a refund.
+- Refund records are documentation only. The POS does not transfer money to customers; an external refund must be processed separately and confirmed with its reference.
 - Procurement draft creation supports one variant line per order.
 - Staff roles cannot be assigned or changed from the Staff screen.
 - Profit is not available until cost data is captured consistently.
