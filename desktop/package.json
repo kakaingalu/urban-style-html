@@ -1,7 +1,7 @@
 {
   "name": "urban-style-pos",
   "productName": "Urban Style POS",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Urban Style by Mila point of sale for Windows",
   "main": "src/main.js",
   "scripts": {
