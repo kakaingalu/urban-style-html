@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/local-first-electron
+      - feature/sync-sales-to-desktop
     paths:
       - "desktop/**"
       - ".gitmodules"
@@ -89,11 +90,11 @@ jobs:
         run: npx electron-builder --win nsis --publish always
 
       - name: Build test installer from feature branch
-        if: github.ref == 'refs/heads/feature/local-first-electron'
+        if: github.ref == 'refs/heads/feature/local-first-electron' || github.ref == 'refs/heads/feature/sync-sales-to-desktop'
         run: npx electron-builder --win nsis
 
       - name: Upload Windows installer artifact
-        if: github.ref == 'refs/heads/feature/local-first-electron' || steps.check.outputs.exists == 'false'
+        if: github.ref == 'refs/heads/feature/local-first-electron' || github.ref == 'refs/heads/feature/sync-sales-to-desktop' || steps.check.outputs.exists == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: urban-style-pos-windows
