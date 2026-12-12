@@ -155,6 +155,15 @@ ipcMain.handle('print:document', async (event, request = {}) => {
     return { success: false, failureReason: 'Unsupported print format.' };
   }
 
+  const printWindow = win;
+  const previousWindowTitle = printWindow.getTitle();
+  const documentTitle = event.sender.getTitle();
+  if (documentTitle) printWindow.setTitle(documentTitle);
+
+  const restoreWindowTitle = () => {
+    if (!printWindow.isDestroyed()) printWindow.setTitle(previousWindowTitle);
+  };
+
   return new Promise((resolve) => {
     try {
       event.sender.print({
@@ -163,12 +172,14 @@ ipcMain.handle('print:document', async (event, request = {}) => {
         landscape: false,
         pageSize,
       }, (success, failureReason) => {
+        restoreWindowTitle();
         resolve({
           success,
           ...(success ? {} : { failureReason: failureReason || 'The print job failed or was cancelled.' }),
         });
       });
     } catch (error) {
+      restoreWindowTitle();
       resolve({
         success: false,
         failureReason: error && error.message ? error.message : 'The print job could not be started.',
