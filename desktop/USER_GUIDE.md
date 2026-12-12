@@ -74,7 +74,9 @@ If the checkout result is uncertain, do not immediately retry. Check Sales histo
 ## Receipts
 - Print the customer copy after the sale is recorded. Use the shop copy when it is available and required.
 - Choose A4 or Small receipt. For thermal paper, choose 58 mm or 80 mm.
-- Check the Windows print dialog for the correct printer and paper size.
+- The desktop app sends the selected paper dimensions to Windows: A4 uses A4 paper, while Small receipt uses the selected 58 mm or 80 mm roll width with a receipt-length page.
+- The suggested PDF filename includes the receipt number and whether it is the customer or shop copy.
+- Confirm that the Aclas driver has the matching 58 mm or 80 mm roll configured. The print dialog still lets you choose the printer and review its settings.
 - The print preference is stored in the current browser/user profile.
 - The uploaded business logo, contact information, KRA PIN and receipt footer come from the saved Business Profile. A digital receipt QR appears when a digital receipt link is available.
 
@@ -149,7 +151,7 @@ Staff can view business profile settings but cannot save profile changes.
 - **Variant cannot be added:** choose an available colour and size; refresh stock and check the variant is active.
 - **Sale result uncertain:** do not repeat checkout. Check Sales history or ask an administrator to verify the transaction.
 - **Paystack payment needs review:** do not take payment again. Keep the reference and ask an administrator to investigate.
-- **Receipt width is wrong:** select A4 or the correct thermal width (58 mm or 80 mm), then confirm the printer paper setting in Windows.
+- **Receipt width is wrong:** select A4 or the correct thermal width (58 mm or 80 mm), then make sure the Aclas driver has that roll width configured in Windows. A custom roll size that is missing from the driver cannot be selected by the POS.
 - **Image upload fails:** check the file type and configured size limit, then ask an administrator to check upload-service configuration if it continues.
 - **Management action is blocked:** the action may be administrator-only. Ask the administrator instead of using another person's login.
 - **Desktop cannot connect:** the app needs internet access to reach the shared database and image service. Check the network and contact the administrator if startup still fails.
