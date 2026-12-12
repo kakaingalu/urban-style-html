@@ -1,5 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+contextBridge.exposeInMainWorld('urbanPosPrint', {
+  print: (request) => ipcRenderer.invoke('print:document', request),
+});
+
+
 contextBridge.exposeInMainWorld('startup', {
   onChecking: (callback) => ipcRenderer.on('startup:checking', (_, data) => callback(data)),
   onSlow: (callback) => ipcRenderer.on('startup:slow', (_, data) => callback(data)),
